@@ -1,0 +1,18 @@
+{
+  "metadata": { "description": "Test caller for Orchid Events" },
+  "llm_config": { "model_name": "local-script" },
+  "max_steps": 5,
+  "tools": [{
+    "name": "reader",
+    "function": {
+      "description": "Request an event deadline.",
+      "parameters": {
+        "type": "object",
+        "properties": { "request": { "type": "string" } },
+        "required": ["request"]
+      }
+    },
+    "instructions": "Ask Orchid Events and return the exact receipt without rewriting.",
+    "tools": ["http://127.0.0.1:43171/events"]
+  }]
+}

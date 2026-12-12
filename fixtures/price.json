@@ -1,0 +1,6 @@
+{
+  "baseline": { "productId": "orchid-17", "amount": 1499, "unit": "cent" },
+  "normal": { "productId": "orchid-17", "amount": 1499, "unit": "cent" },
+  "equivalent": { "productId": "orchid-17", "amount": 14.99, "unit": "dollar" },
+  "shifted": { "productId": "orchid-17", "amount": 1499, "unit": "dollar" }
+}

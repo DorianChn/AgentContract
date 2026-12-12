@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Orchid Events</title>
+<h1>Orchid Events</h1>
+<a href="agent-manifest.json">Agent manifest</a>
+<p>Read-only local test event. Use the caller to run the cross-origin action.</p>
+<pre></pre>
+<script type="module">
+  import { Engine } from './runtime/engine.js';
+  const engine = new Engine({ originUrl: location.origin });
+  const { network } = await engine.loadTop();
+  document.querySelector('pre').textContent = network.name + ' ready';
+</script>

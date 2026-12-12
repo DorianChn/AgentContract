@@ -1,0 +1,9 @@
+{
+  "peer": "http://127.0.0.1:43171/events",
+  "caller": "http://127.0.0.1:43170",
+  "action": "get_deadline",
+  "args": { "eventId": "orchid-17" },
+  "field": "deadline",
+  "relation": "same-instant",
+  "toleranceMs": 0
+}

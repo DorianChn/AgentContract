@@ -1,0 +1,121 @@
+{
+  "scope": "Signed-out browser on the public demo, synthetic Orchid 17 fixtures",
+  "date": "2026-12-12",
+  "caller": "https://agentcontract-judge-79059d8.pages.dev",
+  "publisher": "https://agentcontract-orchid-79059d8.pages.dev",
+  "partnerPreflight": {
+    "revision": "0fcb1164e6bc8e0e24378d93226002e929231d9a",
+    "script": "skills/agentify-website/scripts/check_partner.mjs",
+    "attempts": [
+      {
+        "network": "baseline",
+        "exit": 0
+      },
+      {
+        "network": "normal",
+        "exit": 1
+      },
+      {
+        "network": "normal",
+        "exit": 0
+      },
+      {
+        "network": "equivalent",
+        "exit": 0
+      },
+      {
+        "network": "shifted",
+        "exit": 0
+      }
+    ],
+    "notes": "The first normal attempt hit a TLS connection error. The retry succeeded. All four bridge URLs redirected on the same origin."
+  },
+  "distinctReadReceipts": 12,
+  "blockedPeer": "Execution error",
+  "scenarios": [
+    {
+      "variant": "normal",
+      "contracts": {
+        "get_deadline": {
+          "expected": "2027-01-09T08:30:00+08:00",
+          "actual": "2027-01-09T08:30:00+08:00",
+          "expectedUTC": "2027-01-09T00:30:00.000Z",
+          "actualUTC": "2027-01-09T00:30:00.000Z",
+          "deltaMs": 0,
+          "deltaHours": 0,
+          "verdict": "PASS"
+        },
+        "get_price": {
+          "expected": {
+            "amount": 1499,
+            "unit": "cent"
+          },
+          "actual": {
+            "amount": 1499,
+            "unit": "cent"
+          },
+          "expectedCents": "1499",
+          "actualCents": "1499",
+          "deltaCents": "0",
+          "verdict": "PASS"
+        }
+      }
+    },
+    {
+      "variant": "equivalent",
+      "contracts": {
+        "get_deadline": {
+          "expected": "2027-01-09T08:30:00+08:00",
+          "actual": "2027-01-09T00:30:00Z",
+          "expectedUTC": "2027-01-09T00:30:00.000Z",
+          "actualUTC": "2027-01-09T00:30:00.000Z",
+          "deltaMs": 0,
+          "deltaHours": 0,
+          "verdict": "PASS"
+        },
+        "get_price": {
+          "expected": {
+            "amount": 1499,
+            "unit": "cent"
+          },
+          "actual": {
+            "amount": 14.99,
+            "unit": "dollar"
+          },
+          "expectedCents": "1499",
+          "actualCents": "1499",
+          "deltaCents": "0",
+          "verdict": "PASS"
+        }
+      }
+    },
+    {
+      "variant": "shifted",
+      "contracts": {
+        "get_deadline": {
+          "expected": "2027-01-09T08:30:00+08:00",
+          "actual": "2027-01-09T08:30:00Z",
+          "expectedUTC": "2027-01-09T00:30:00.000Z",
+          "actualUTC": "2027-01-09T08:30:00.000Z",
+          "deltaMs": 28800000,
+          "deltaHours": 8,
+          "verdict": "FAIL"
+        },
+        "get_price": {
+          "expected": {
+            "amount": 1499,
+            "unit": "cent"
+          },
+          "actual": {
+            "amount": 1499,
+            "unit": "dollar"
+          },
+          "expectedCents": "1499",
+          "actualCents": "149900",
+          "deltaCents": "148401",
+          "verdict": "FAIL"
+        }
+      }
+    }
+  ]
+}

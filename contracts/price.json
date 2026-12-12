@@ -1,0 +1,12 @@
+{
+  "action": "get_price",
+  "args": { "productId": "orchid-17" },
+  "relation": "same-price",
+  "authorizedNetworks": [
+    "http://127.0.0.1:43173/baseline/store",
+    "http://127.0.0.1:43173/normal/store",
+    "http://127.0.0.1:43173/equivalent/store",
+    "http://127.0.0.1:43173/shifted/store",
+    "http://127.0.0.1:43173/unavailable/store"
+  ]
+}

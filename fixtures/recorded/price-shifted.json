@@ -1,0 +1,49 @@
+{
+  "source": "Recorded CLI example with run metadata removed",
+  "date": "2026-12-12",
+  "contract": {
+    "action": "get_price",
+    "args": {
+      "productId": "orchid-17"
+    },
+    "relation": "same-price"
+  },
+  "comparison": {
+    "expected": {
+      "amount": 1499,
+      "unit": "cent"
+    },
+    "actual": {
+      "amount": 1499,
+      "unit": "dollar"
+    },
+    "expectedCents": "1499",
+    "actualCents": "149900",
+    "deltaCents": "148401",
+    "verdict": "FAIL"
+  },
+  "reads": {
+    "baseline": {
+      "target": "/baseline/store",
+      "receipt": {
+        "status": "succeeded",
+        "result": {
+          "productId": "orchid-17",
+          "amount": 1499,
+          "unit": "cent"
+        }
+      }
+    },
+    "candidate": {
+      "target": "/shifted/store",
+      "receipt": {
+        "status": "succeeded",
+        "result": {
+          "productId": "orchid-17",
+          "amount": 1499,
+          "unit": "dollar"
+        }
+      }
+    }
+  }
+}

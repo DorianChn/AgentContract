@@ -1,0 +1,21 @@
+{
+  "metadata": { "description": "Orchid event deadlines" },
+  "llm_config": { "model_name": "local-script" },
+  "max_steps": 5,
+  "tools": [
+    {
+      "name": "event_reader",
+      "function": {
+        "description": "Read one event deadline with timezone.",
+        "parameters": {
+          "type": "object",
+          "properties": { "request": { "type": "string" } },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Read the requested event once. Return its unmodified action receipt.",
+      "tools": ["website_get_deadline"]
+    },
+    { "name": "website_get_deadline", "toolbox": "website_get_deadline" }
+  ]
+}

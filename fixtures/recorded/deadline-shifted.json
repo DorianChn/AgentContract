@@ -1,0 +1,42 @@
+{
+  "source": "Recorded CLI example with run metadata removed",
+  "date": "2026-12-12",
+  "contract": {
+    "action": "get_deadline",
+    "args": {
+      "eventId": "orchid-17"
+    },
+    "relation": "same-instant"
+  },
+  "comparison": {
+    "expected": "2027-01-09T08:30:00+08:00",
+    "actual": "2027-01-09T08:30:00Z",
+    "expectedUTC": "2027-01-09T00:30:00.000Z",
+    "actualUTC": "2027-01-09T08:30:00.000Z",
+    "deltaMs": 28800000,
+    "deltaHours": 8,
+    "verdict": "FAIL"
+  },
+  "reads": {
+    "baseline": {
+      "target": "/baseline/store",
+      "receipt": {
+        "status": "succeeded",
+        "result": {
+          "eventId": "orchid-17",
+          "deadline": "2027-01-09T08:30:00+08:00"
+        }
+      }
+    },
+    "candidate": {
+      "target": "/shifted/store",
+      "receipt": {
+        "status": "succeeded",
+        "result": {
+          "eventId": "orchid-17",
+          "deadline": "2027-01-09T08:30:00Z"
+        }
+      }
+    }
+  }
+}

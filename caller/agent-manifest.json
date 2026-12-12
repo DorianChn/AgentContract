@@ -1,0 +1,12 @@
+{
+  "brand": "AgentContract test caller",
+  "networks": [{
+    "name": "probe",
+    "front_man": "reader",
+    "description": "Request a single event deadline from Orchid Events.",
+    "hocon": "./probe.network.json"
+  }],
+  "llm_router": { "base_url": "http://127.0.0.1:43170/v1", "mock": true },
+  "allowed_peers": ["http://127.0.0.1:43171"],
+  "peer_policy": { "mode": "closed", "deny_origins": [] }
+}

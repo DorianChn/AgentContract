@@ -1,0 +1,4 @@
+{
+  "networks": [{ "name": "events" }],
+  "actions": { "version": 1, "module": "../deadline.js" }
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentContract · Release check</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="/" aria-label="AgentContract home">
+    <svg aria-hidden="true" width="35" height="34" viewBox="0 0 36 34">
+      <path fill="currentColor" d="M1 5h34v9a3 3 0 0 0 0 6v9H1v-9a3 3 0 0 0 0-6z"/>
+      <path fill="none" stroke="#bdf4d4" stroke-width="3" d="m10 17 5 5 10-11"/>
+    </svg>
+    AgentContract
+  </a>
+  <nav><a href="#evidence">Evidence</a><a href="/agent-manifest.json" target="_blank" rel="noopener">Network JSON ↗</a></nav>
+</header>
+<main>
+  <section class="stage">
+    <div class="intro">
+      <h1>Same ticket. <br>Same terms?</h1>
+      <p>Compare two releases through the Open Agentic Web runtime. Does the ticket still cost the same? Do sales close at the same instant?</p>
+      <div class="controls">
+        <button data-variant="shifted" disabled>Run real regression <span aria-hidden="true">→</span></button>
+        <button data-variant="equivalent" disabled>Run equivalent rewrite <span aria-hidden="true">→</span></button>
+        <button data-variant="normal" disabled>Run unchanged control <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="note" id="consent">Each run authorizes four read-only calls to Orchid Box Office.</p>
+      <noscript>Enable JavaScript for live checks. <a href="/archive/price-shifted.json">Open recorded price report</a></noscript>
+    </div>
+    <article class="ticket" data-ui aria-label="Release comparison" aria-live="polite">
+      <div class="ticket-head">
+        <strong id="source">Loading recorded example…</strong>
+        <span id="verdict"></span>
+      </div>
+      <div class="ticket-body">
+        <div class="title"><h2>Orchid Box Office</h2><span>orchid-17</span></div>
+        <div id="rows"></div>
+      </div>
+      <div class="stub">
+        <div><b id="scenario">Opening receipts…</b><span id="stamp"></span></div>
+        <svg id="barcode" role="img" aria-label="Visual fingerprint of the first request ID" viewBox="0 0 142 30"></svg>
+      </div>
+    </article>
+  </section>
+  <section id="evidence">
+    <div class="heading">
+      <h2>Run evidence</h2>
+      <button id="download" disabled>Save JSON ↓</button>
+    </div>
+    <p id="description"></p>
+    <article id="official" class="record" data-ui hidden>
+      <div class="label"><strong>Official partner check</strong><b id="check-status">Saved CLI output</b></div>
+      <p>These recorded checks covered discovery and bridge files. The live buttons above test the values returned by those actions.</p>
+      <pre id="partner-result"></pre>
+      <details>
+        <summary>Inspect saved checker output</summary>
+        <pre></pre>
+      </details>
+    </article>
+    <div id="receipts"></div>
+  </section>
+</main>
+<footer><span>AgentContract v0.1</span><a href="/config.json" target="_blank" rel="noopener">Test contracts ↗</a></footer>
+</body>
+</html>

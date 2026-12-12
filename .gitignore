@@ -1,0 +1,6 @@
+.local/
+runs/
+.wrangler/
+node_modules/
+.env
+.env.*

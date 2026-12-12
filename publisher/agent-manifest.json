@@ -1,0 +1,18 @@
+{
+  "brand": "Orchid Events",
+  "networks": [{
+    "name": "events",
+    "front_man": "event_reader",
+    "description": "Look up the deadline for one public event.",
+    "hocon": "./events.network.json"
+  }],
+  "llm_router": { "base_url": "browser://mock", "mock": true },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [] },
+  "actions": {
+    "version": 1,
+    "module": "./deadline.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_deadline"]
+  }
+}
