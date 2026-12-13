@@ -13,6 +13,7 @@
     "store": "node store.mjs",
     "demo": "node demo.mjs",
     "demo:check": "node scripts/check-demo.mjs",
+    "byok:check": "node scripts/check-byok.mjs",
     "build:sites": "node scripts/build-sites.mjs",
     "sites:check": "node scripts/check-sites.mjs",
     "unit": "node --test \"tests/*.test.mjs\"",

@@ -23,11 +23,28 @@
     <div class="intro">
       <h1>Same ticket. <br>Same terms?</h1>
       <p>Compare two releases through the Open Agentic Web runtime. Does the ticket still cost the same? Do sales close at the same instant?</p>
+      <details id="routing">
+        <summary id="mode">Simulated model · Optional BYOK</summary>
+        <p>Simulation needs no key. Both modes read live fixtures. Local rules decide the verdict.</p>
+        <label><input id="byok" type="checkbox" autocomplete="off" disabled> Use my OpenAI key (BYOK)</label>
+        <div id="settings" hidden>
+          <p id="notice">Each click sends synthetic prompts and tool results directly to <b id="endpoint"></b>.
+            Up to 16 model requests. Provider charges may apply. No fallback.</p>
+          <label for="model">Model</label>
+          <select id="model" autocomplete="off"></select>
+          <label for="credential">Key for one run</label>
+          <input type="password" id="credential" spellcheck="false" autocomplete="off" autocapitalize="none"
+            maxlength="512" aria-describedby="notice privacy" disabled>
+          <p id="privacy">This page handles the key in memory. It clears the field when you start.
+            Use only a trusted copy and decline password saving.</p>
+        </div>
+      </details>
       <div class="controls">
         <button data-variant="shifted" disabled>Run real regression <span aria-hidden="true">→</span></button>
         <button data-variant="equivalent" disabled>Run equivalent rewrite <span aria-hidden="true">→</span></button>
         <button data-variant="normal" disabled>Run unchanged control <span aria-hidden="true">→</span></button>
       </div>
+      <button id="cancel" hidden>Cancel model run</button>
       <p class="note" id="consent">Each run authorizes four read-only calls to Orchid Box Office.</p>
       <noscript>Enable JavaScript for live checks. <a href="/archive/price-shifted.json">Open recorded price report</a></noscript>
     </div>
@@ -54,7 +71,7 @@
     <p id="description"></p>
     <article id="official" class="record" data-ui hidden>
       <div class="label"><strong>Official partner check</strong><b id="check-status">Saved CLI output</b></div>
-      <p>These recorded checks covered discovery and bridge files. The live buttons above test the values returned by those actions.</p>
+      <p>Saved partner preflight only. This checked discovery and bridge files. Stage One validation is unverified.</p>
       <pre id="partner-result"></pre>
       <details>
         <summary>Inspect saved checker output</summary>

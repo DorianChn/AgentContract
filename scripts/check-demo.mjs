@@ -82,6 +82,8 @@ await withChrome([demoOrigin, storeOrigin], async (cdp, browser) => {
       }
       assert(download, 'JSON download timed out');
       assert.equal(download.source, 'Live browser run');
+      assert.equal(download.mode, 'browser-mock');
+      assert(await evaluate('document.querySelector("#description").textContent.includes("Simulated model")'));
       assert.equal(download.variant, variant);
       assert.deepEqual(download.reports.map(item => ({
         input: item.contract.args, comparison: item.comparison, reads: item.reads

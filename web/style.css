@@ -38,6 +38,14 @@ nav { display: flex; gap: 34px; }
 h1 { font-weight: 560; font-size: clamp(56px, 6vw, 83px); line-height: .98; letter-spacing: -.05em; }
 .intro > p { margin-block: 25px 36px; font-size: clamp(18px, 1.44vw, 22px); max-width: 36ch; }
 .controls { display: grid; gap: 10px; max-width: 325px; }
+[hidden] { display: none !important; }
+#routing { background: transparent; padding: 0; margin: -12px 0 16px; font-size: 15px; }
+#routing summary { max-width: 325px; padding: 10px 0; border-block: 1px solid #59957a; }
+#routing label { display: block; margin: 12px 0 6px; font-weight: 600; cursor: pointer; }
+#routing p { font-size: 14px; margin-top: 10px; }
+#routing select, #credential { display: block; width: 100%; padding: 10px; border: 1px solid; font: inherit; color: var(--ink); }
+#byok { accent-color: var(--ink); width: 17px; height: 17px; vertical-align: middle; }
+#cancel { background: transparent; color: var(--red); text-decoration: underline; }
 button {
   display: flex;
   justify-content: space-between;

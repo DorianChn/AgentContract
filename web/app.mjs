@@ -1,5 +1,6 @@
-import { read } from './lib/probe.mjs';
+import { agentRead as read } from './lib/probe.mjs';
 import { authorize, evaluate } from './lib/rules.mjs';
+import { endpoint, models, providerRun } from './provider.mjs';
 
 const $ = selector => document.querySelector(selector);
 const buttons = [...document.querySelectorAll('[data-variant]')];
@@ -20,7 +21,27 @@ const dollars = cents => {
   const digits = String(n < 0n ? -n : n).padStart(3, '0');
   return (n < 0n ? '-' : '') + '$' + digits.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + digits.slice(-2);
 };
-let current;
+const byok = $('#byok'), credential = $('#credential'), model = $('#model');
+let current, active;
+$('#endpoint').textContent = endpoint;
+for (const name of models) model.add(new Option(name, name));
+function syncMode() {
+  credential.value = '';
+  credential.disabled = !byok.checked;
+  $('#settings').hidden = !byok.checked;
+  $('#mode').textContent = byok.checked ? 'BYOK · OpenAI · ' + model.value : 'Simulated model · Optional BYOK';
+}
+byok.onchange = model.onchange = () => {
+  syncMode();
+  reset('Ready');
+  $('.ticket').dataset.state = 'ready';
+  $('#scenario').textContent = 'Choose a scenario';
+};
+$('#cancel').onclick = () => active?.close();
+addEventListener('pagehide', () => { credential.value = ''; active?.close(); });
+addEventListener('pageshow', syncMode);
+byok.checked = false;
+syncMode();
 function fingerprint(id) {
   const svg = $('#barcode');
   svg.replaceChildren();
@@ -92,12 +113,14 @@ function show(source, variant, reports) {
   reset(source);
   const failure = reports.some(r => r.comparison.verdict === 'FAIL');
   const live = source === 'Live browser run';
-  current = { source, variant, reports };
+  const mode = live ? (byok.checked ? 'byok' : 'browser-mock') : 'recorded';
+  current = { source, mode, variant, reports };
   $('#verdict').textContent = failure ? 'Block release' : 'Checks passed';
   $('.ticket').dataset.state = failure ? 'fail' : 'pass';
   $('#scenario').textContent = { normal: 'Unchanged control', shifted: 'Real regression', equivalent: 'Equivalent rewrite' }[variant];
   $('#description').textContent = live
-    ? 'Four fresh browser receipts. Expand a check to inspect network URLs, request IDs and returned data.'
+    ? (byok.checked ? 'BYOK · ' + model.value + ' requested.' : 'Simulated model · browser://mock.') +
+      ' Four fresh browser receipts. Only the returned action data determines the verdict.'
     : 'Recorded CLI example. Run a scenario above to replace these saved values with fresh browser receipts.';
   $('#stamp').textContent = live ? reports.at(-1).reads.candidate.readAt.replace('T', ' ').slice(0, 19) + ' UTC' : reports[0].date;
   for (const report of reports) row(report);
@@ -130,27 +153,48 @@ function errorState(error) {
 }
 
 async function run(variant, config) {
-  buttons.forEach(b => b.disabled = true);
+  const external = byok.checked;
+  const controls = [...buttons, byok, model, credential];
+  controls.forEach(b => b.disabled = true);
   reset('Live browser run');
   $('.ticket').dataset.state = 'busy';
   const baseline = config.publisher + '/baseline/store';
   const candidate = config.publisher + '/' + variant + '/store';
   try {
+    if (external) {
+      active = providerRun(credential.value.trim(), model.value);
+      $('#cancel').hidden = false;
+    }
+    credential.value = '';
     const reports = [];
     for (const { rule } of config.contracts) {
       authorize(rule, baseline, candidate, location.origin);
       const reads = {};
       for (const [side, target] of Object.entries({ baseline, candidate })) {
         $('#scenario').textContent = 'Reading ' + side + ' · ' + rule.action;
-        const timeout = AbortSignal.timeout(15000);
-        reads[side] = await Promise.race([read(rule, target), new Promise((_, reject) =>
-          timeout.addEventListener('abort', () => reject(Error('Read timed out')), { once: true }))]);
+        const timeout = AbortSignal.timeout(external ? 90000 : 15000);
+        const signal = external ? AbortSignal.any([active.signal, timeout]) : timeout;
+        signal.throwIfAborted();
+        reads[side] = await Promise.race([read(rule, target, {}, active), new Promise((_, reject) =>
+          signal.addEventListener('abort', () => reject(Error('Read interrupted')), { once: true }))]);
       }
       reports.push({ contract: rule, reads, comparison: evaluate(rule, reads.baseline, reads.candidate) });
     }
     show('Live browser run', variant, reports);
-  } catch (error) { errorState(error); }
-  finally { buttons.forEach(b => b.disabled = false); }
+  } catch (error) {
+    if (!external) errorState(error);
+    else {
+      errorState(Error(!active ? 'Enter a valid key for this run.' :
+        active.signal.aborted ? 'BYOK run cancelled.' : 'BYOK could not complete the authorized reads.'));
+      $('#description').textContent = 'No fallback. Check the provider, model access and connection before retrying.';
+    }
+  } finally {
+    active?.close();
+    active = undefined;
+    $('#cancel').hidden = true;
+    controls.forEach(b => b.disabled = false);
+    syncMode();
+  }
 }
 
 $('#download').onclick = () => {
@@ -164,11 +208,13 @@ $('#download').onclick = () => {
 
 try {
   const config = await load('/config.json');
+  byok.disabled = false;
   $('#consent').textContent = 'Each run allows four read-only calls to ' + config.publisher + ' for orchid-17.';
   for (const button of buttons) {
     button.onclick = () => run(button.dataset.variant, config);
     button.disabled = false;
   }
   const saved = await Promise.all(config.contracts.map(c => load('/archive/' + c.key + '-shifted.json')));
-  if (!current && !buttons[0].disabled) show('Recorded CLI example', 'shifted', saved);
+  if (!current && !byok.checked && !buttons[0].disabled && !$('.ticket').dataset.state)
+    show('Recorded CLI example', 'shifted', saved);
 } catch (error) { errorState(error); }
