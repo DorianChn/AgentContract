@@ -100,6 +100,8 @@ function row({ contract, comparison: c, reads }) {
 
 function reset(source) {
   current = null;
+  $('#progress').textContent = '';
+  $('#view-results').hidden = true;
   $('#rows').replaceChildren();
   $('#receipts').replaceChildren();
   $('#barcode').replaceChildren();
@@ -127,6 +129,7 @@ function show(source, variant, reports) {
   $('#barcode').setAttribute('aria-hidden', String(!live));
   if (live) fingerprint(reports[0].reads.baseline.receipt.requestId);
   $('#download').disabled = false;
+  $('#view-results').hidden = !live;
   showChecks(variant);
 }
 
@@ -167,10 +170,13 @@ async function run(variant, config) {
     }
     credential.value = '';
     const reports = [];
-    for (const { rule } of config.contracts) {
+    let step = 0;
+    for (const { key, rule } of config.contracts) {
       authorize(rule, baseline, candidate, location.origin);
       const reads = {};
       for (const [side, target] of Object.entries({ baseline, candidate })) {
+        step++;
+        $('#progress').textContent = `Read ${step} of ${config.contracts.length * 2} · ${side} ${key}`;
         $('#scenario').textContent = 'Reading ' + side + ' · ' + rule.action;
         const timeout = AbortSignal.timeout(external ? 90000 : 15000);
         const signal = external ? AbortSignal.any([active.signal, timeout]) : timeout;
@@ -201,7 +207,8 @@ $('#download').onclick = () => {
   if (!current) return;
   const link = el('a', '');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' }));
-  link.download = 'agentcontract-' + current.variant + '.json';
+  const prefix = current.mode === 'recorded' ? 'agentcontract-recorded-' : 'agentcontract-';
+  link.download = prefix + current.variant + '.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };

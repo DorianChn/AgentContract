@@ -22,7 +22,7 @@
   <section class="stage">
     <div class="intro">
       <h1>Same ticket. <br>Same terms?</h1>
-      <p>Compare two releases through the Open Agentic Web runtime. Does the ticket still cost the same? Do sales close at the same instant?</p>
+      <p>A valid timestamp can shift a deadline by eight hours. Check the time and price across two sites for free. No key needed.</p>
       <details id="routing">
         <summary id="mode">Simulated model · Optional BYOK</summary>
         <p>Simulation needs no key. Both modes read live fixtures. Local rules decide the verdict.</p>
@@ -45,10 +45,12 @@
         <button data-variant="normal" disabled>Run unchanged control <span aria-hidden="true">→</span></button>
       </div>
       <button id="cancel" hidden>Cancel model run</button>
+      <output id="progress"></output>
+      <a id="view-results" href="#comparison" hidden>View both results and save JSON ↓</a>
       <p class="note" id="consent">Each run authorizes four read-only calls to Orchid Box Office.</p>
       <noscript>Enable JavaScript for live checks. <a href="/archive/price-shifted.json">Open recorded price report</a></noscript>
     </div>
-    <article class="ticket" data-ui aria-label="Release comparison" aria-live="polite">
+    <article id="comparison" class="ticket" data-ui aria-label="Release comparison" aria-live="polite">
       <div class="ticket-head">
         <strong id="source">Loading recorded example…</strong>
         <span id="verdict"></span>

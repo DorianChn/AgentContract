@@ -46,6 +46,14 @@ h1 { font-weight: 560; font-size: clamp(56px, 6vw, 83px); line-height: .98; lett
 #routing select, #credential { display: block; width: 100%; padding: 10px; border: 1px solid; font: inherit; color: var(--ink); }
 #byok { accent-color: var(--ink); width: 17px; height: 17px; vertical-align: middle; }
 #cancel { background: transparent; color: var(--red); text-decoration: underline; }
+#progress:not(:empty) { display: flex; }
+#progress, #view-results {
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+}
+#view-results { display: none; width: fit-content; text-decoration: underline; }
 button {
   display: flex;
   justify-content: space-between;
@@ -147,6 +155,8 @@ footer { padding-block: 12px 40px; font-size: 15px; }
   .values small { font-size: 13px; }
 }
 @media (max-width: 800px) {
+  #view-results { display: flex; }
+  #comparison { scroll-margin-top: 16px; }
   .stage { display: flex; flex-direction: column; align-items: stretch; gap: 32px; padding-block: 24px 46px; }
   .intro { max-width: none; }
   h1 { font-size: clamp(46px, 7.6vw, 62px); }

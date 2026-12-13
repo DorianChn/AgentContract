@@ -1,10 +1,42 @@
 # AgentContract v0.1
 
-A deadline was still a valid timestamp, but ticket sales closed eight hours later. AgentContract runs the same authorized read against two Open Agentic Web networks in Chrome and compares their answers before release.
+**A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 
-[Try the live demo](https://agentcontract-judge-79059d8.pages.dev/) · [Explore the fixture publisher](https://agentcontract-orchid-79059d8.pages.dev/) · [Inspect the six results](docs/demo-results.json)
+AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks the returned deadline and price, saves the receipts and gives CI an exit code.
 
-Choose **Run equivalent rewrite**, then **Run real regression**. Leave **Simulated model · Optional BYOK** closed for the free demo. Each click requests four fresh cross-origin reads. Expand **Inspect full receipts** or select **Save JSON**. The opening CLI example and partner preflight panel are recorded. Only the returned action data enters the deterministic comparisons.
+[**Try the free demo**](https://agentcontract-judge-79059d8.pages.dev/) · [GitHub Actions #1 passed](https://github.com/DorianChn/AgentContract/actions/runs/49098301523) · [Sample results](docs/demo-results.json)
+
+Choose **Run equivalent rewrite** for two passes, then **Run real regression** for **+8 h** and **+$1,484.01**. The opening example is recorded. Wait for **Live browser run** and a verdict, then select **Save JSON** under **Run evidence**. No sign-in or API key needed.
+
+## Five-minute local check
+
+Start in an empty directory with Git, Node 24.4+ (24.x) and Chrome or Chromium installed. In Windows PowerShell, use `npm.cmd` in place of `npm`.
+
+```sh
+git clone https://github.com/DorianChn/AgentContract.git
+cd AgentContract
+npm run setup
+npm run gate -- equivalent
+```
+
+Expect two `AgentContract PASS` lines and exit **0**. Open the folder printed after `Evidence` for `deadline-equivalent.json`, `price-equivalent.json` and `summary.json`.
+
+Setup fetches the pinned upstream repository into `.local/reference`. There is no npm install step. If browser discovery fails, set `CHROME` to the browser executable. Each gate starts and stops its own local fixtures. Keep ports 43173–43174 free for the gate and 8080 and 43170–43175 free for the full suite.
+
+### Try a release that should fail
+
+Run the following checks separately. The first catches two changed values. The second demonstrates an incomplete check.
+
+| Command | Expected exit | Meaning |
+| --- | --- | --- |
+| `npm run gate -- shifted` | 1 | Both comparisons finish. The deadline and price violate the contracts. |
+| `npm run gate -- unavailable` | 2 | The candidate manifest is missing. There is no business verdict. |
+
+The gate returns the higher of the two contract exit codes. Check `$?` in Bash or `$LASTEXITCODE` in PowerShell immediately after each command.
+
+## Read the live evidence
+
+The default mode simulates tool selection. Each click still makes four live reads from [Orchid Box Office](https://agentcontract-orchid-79059d8.pages.dev/) on a second origin. The two releases use synthetic data. Only the returned values determine the verdict.
 
 | Scenario | Deadline returned | Price returned | Decision |
 | --- | --- | --- | --- |
@@ -14,32 +46,7 @@ Choose **Run equivalent rewrite**, then **Run real regression**. Leave **Simulat
 
 All three comparisons use the same product and event, Orchid 17, on 9 January 2027. The [partner checker](https://github.com/cognizant-ai-labs/agentic-web/blob/0fcb1164e6bc8e0e24378d93226002e929231d9a/skills/agentify-website/scripts/check_partner.mjs) checked network discovery and bridge availability. All four public networks returned exit 0 in the 13 December 2026 preflight. The checker reports the publisher's same-origin bridge redirect. The browser follows it. Formal competition validation remains unverified.
 
-## Browser modes
-
-The free default uses the reference simulator (`browser://mock`) for tool selection. In a live run the caller's `reader` invokes the publisher's `store_reader` in your browser. The approved read runs through the bridge on the publisher origin. Check the two agents and their route in each receipt's `execution` field. Downloaded reports label the modes `recorded`, `browser-mock` or `byok`.
-
-For optional provider access, expand the model selector and choose **Use my OpenAI key (BYOK)**. The only permitted external router is `https://api.openai.com/v1`. Select `gpt-4.1-mini` or `gpt-4.1` and review the cost notice. One scenario may send up to 16 model requests with synthetic instructions, tool definitions and results. Provider charges may apply. Cancel stops further work. A missing key, rejected request, timeout or unsupported tool call stops the comparison with **Execution error** and clears the previous report. Switch back to simulation explicitly.
-
-Use this option only on a trusted copy. The page handles the credential in memory for one run and clears the field at launch. It saves no profile. The [transport guard](web/provider.mjs) permits only the fixed chat completions endpoint and rejects redirects. Scripts on the caller origin and privileged browser extensions remain part of the trust boundary. Avoid password saving and sharing authenticated logs. The free checks below use a loopback provider double. **Real provider access, live inference and judge key compatibility remain unverified.**
-
-## Five-minute local check
-
-Use Git, Node 24.4 or later in the 24.x line, and an installed Chrome or Chromium browser. Set `CHROME` to its executable if needed. Keep ports 8080 and 43170–43175 free. Run each command separately from this directory. In Windows PowerShell use `npm.cmd` and inspect `$LASTEXITCODE` after each command.
-
-```sh
-npm run setup
-npm run gate -- equivalent
-npm run gate -- shifted
-npm run gate -- unavailable
-```
-
-Setup downloads and checks a pinned upstream repository under `.local/reference`. No package install, API key, account or paid service is needed. Each gate starts a loopback fixture server, runs both contracts and stops the server. It returns the higher of the two exit codes.
-
-| Exit | Meaning | Example |
-| --- | --- | --- |
-| 0 | Both comparisons passed | `equivalent` |
-| 1 | A completed comparison found a violation | `shifted` |
-| 2 | Configuration, input, execution or reporting failed | `unavailable` |
+Expand **Inspect full receipts** to match the page to your download. A free live report has `source` set to `Live browser run` and `mode` set to `browser-mock`. In each `reports[].reads.candidate`, `execution.agents` shows `reader` and `store_reader`. The adjacent `receipt.result` holds the original answer.
 
 For the local UI, start `npm run demo` and open [the caller](http://127.0.0.1:43172/). Optionally run `npm run demo:check` in another terminal. Stop the demo before running other checks.
 
@@ -74,7 +81,15 @@ The first command runs the upstream guesthouse check. The deadline experiment an
 - `check-interop.mjs` checks the two-agent path, consent, private fields and five failure cases.
 - `byok:check` generates an ephemeral test marker and substitutes a local provider only in memory. It verifies six comparisons, three downloads, credential isolation and 16 failure cases. No external inference or account is required.
 
-[Manual GitHub Actions example](docs/agentcontract.yml) uses local fixtures and read-only repository permissions. To opt in, copy it into `.github/workflows/` in your own project and dispatch the workflow. The fixture selector controls the final gate. Remote Actions execution is unverified.
+[This repository's workflow](.github/workflows/agentcontract.yml) runs on pushes to `main`, pull requests targeting `main` and manual dispatch. [Run #1](https://github.com/DorianChn/AgentContract/actions/runs/49098301523) passed on commit [1fb9430](https://github.com/DorianChn/AgentContract/commit/1fb9430d644fc17b1bd2821d1e00c48619d46a9b) with synthetic sites on the Ubuntu runner. The final gate defaults to `equivalent`. Selecting `shifted` or `unavailable` manually should fail that step.
+
+The [manual-only example](docs/agentcontract.yml) depends on this project's scripts and fixtures. To test a site you control, use the [single-contract command](#run-a-single-contract) with your own authorized URLs and contract.
+
+## Optional model access
+
+For optional provider access, expand the model selector and choose **Use my OpenAI key (BYOK)**. The only permitted external router is `https://api.openai.com/v1`. Select `gpt-4.1-mini` or `gpt-4.1` and review the cost notice. One scenario may send up to 16 model requests with synthetic instructions, tool definitions and results. Provider charges may apply. Cancel stops further work. A missing key, rejected request, timeout or unsupported tool call stops the comparison with **Execution error** and clears the previous report. Switch back to simulation explicitly.
+
+Use this option only on a trusted copy. The page handles the credential in memory for one run and clears the field at launch. It saves no profile. The [transport guard](web/provider.mjs) permits only the fixed chat completions endpoint and rejects redirects. Scripts on the caller origin and privileged browser extensions remain part of the trust boundary. Avoid password saving and sharing authenticated logs. The automated provider checks use a loopback provider double. **Real provider access, live inference and judge key compatibility remain unverified.**
 
 ## Scope
 
