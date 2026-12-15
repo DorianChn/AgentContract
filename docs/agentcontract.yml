@@ -1,14 +1,18 @@
-name: AgentContract
+# Copy to .github/workflows/agentcontract-trial.yml on your default branch.
+# Only the pinned demo is checked out. No application code or secrets are needed.
+name: AgentContract trial
 
 on:
   workflow_dispatch:
     inputs:
       candidate:
-        description: Local fixture for the release gate
+        description: Synthetic release to compare with the baseline
+        required: true
         type: choice
         default: equivalent
         options:
           - equivalent
+          - normal
           - shifted
           - unavailable
 
@@ -19,9 +23,15 @@ jobs:
   contracts:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: agentcontract
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: DorianChn/AgentContract
+          ref: f9738406582b8911bb2fe00b6a58dfd227609069
+          path: agentcontract
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -33,20 +43,12 @@ jobs:
           node --version
           npm --version
           git --version
-          chrome="$(command -v google-chrome || command -v google-chrome-stable)"
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
           "$chrome" --version
           echo "CHROME=$chrome" >> "$GITHUB_ENV"
       - name: Verify the pinned runtime and installed Chrome
         run: npm run setup
-      - name: Run the official example
-        run: npm run example
-      - name: Reproduce the original deadline experiment
-        run: npm test
-      - name: Verify both contracts and all three CLI exit codes
-        run: npm run ci:verify
-      - name: Build and test the two static sites on loopback
-        run: npm run sites:check
       - name: Gate the selected candidate
         env:
-          CANDIDATE: ${{ inputs.candidate || 'equivalent' }}
+          CANDIDATE: ${{ inputs.candidate }}
         run: npm run gate -- "$CANDIDATE"

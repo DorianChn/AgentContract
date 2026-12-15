@@ -4,13 +4,13 @@
 
 AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks the returned deadline and price, saves the receipts and gives CI an exit code.
 
-[**Try the free demo**](https://agentcontract-judge-79059d8.pages.dev/) · [GitHub Actions #1 passed](https://github.com/DorianChn/AgentContract/actions/runs/49098301523) · [Sample results](docs/demo-results.json)
+[**Try the free demo**](https://agentcontract-judge-79059d8.pages.dev/) · [Run in your repo](#try-it-in-your-github-repo) · [Project CI](https://github.com/DorianChn/AgentContract/actions/workflows/agentcontract.yml) · [Sample results](docs/demo-results.json)
 
 Choose **Run equivalent rewrite** for two passes, then **Run real regression** for **+8 h** and **+$1,484.01**. The opening example is recorded. Wait for **Live browser run** and a verdict, then select **Save JSON** under **Run evidence**. No sign-in or API key needed.
 
 ## Five-minute local check
 
-Start in an empty directory with Git, Node 24.4+ (24.x) and Chrome or Chromium installed. In Windows PowerShell, use `npm.cmd` in place of `npm`.
+No API key or `npm install` needed. Start in an empty directory with Git, Node 24.4+ (24.x) and Chrome or Chromium installed. In Windows PowerShell, use `npm.cmd` in place of `npm`.
 
 ```sh
 git clone https://github.com/DorianChn/AgentContract.git
@@ -21,18 +21,26 @@ npm run gate -- equivalent
 
 Expect two `AgentContract PASS` lines and exit **0**. Open the folder printed after `Evidence` for `deadline-equivalent.json`, `price-equivalent.json` and `summary.json`.
 
-Setup fetches the pinned upstream repository into `.local/reference`. There is no npm install step. If browser discovery fails, set `CHROME` to the browser executable. Each gate starts and stops its own local fixtures. Keep ports 43173–43174 free for the gate and 8080 and 43170–43175 free for the full suite.
+Setup fetches the pinned upstream repository into `.local/reference`. If browser discovery fails, set `CHROME` to the browser executable. Each gate starts and stops its own local fixtures. Keep ports 43173–43174 free for the gate and 8080 and 43170–43175 free for the full suite.
 
-### Try a release that should fail
+## Try it in your GitHub repo
 
-Run the following checks separately. The first catches two changed values. The second demonstrates an incomplete check.
+1. In a public test repo where you have write access and Actions is enabled, copy [this workflow](docs/agentcontract.yml) to `.github/workflows/agentcontract-trial.yml`. Commit it to the [default branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+2. Choose **Actions → AgentContract trial → Run workflow**. Leave `equivalent` selected and run it. Open **contracts → Gate the selected candidate** to see both verdicts.
+3. Run it again with `shifted` to see a regression block the job. Use `unavailable` to see how a failed read differs.
 
-| Command | Expected exit | Meaning |
-| --- | --- | --- |
-| `npm run gate -- shifted` | 1 | Both comparisons finish. The deadline and price violate the contracts. |
-| `npm run gate -- unavailable` | 2 | The candidate manifest is missing. There is no business verdict. |
+The trial checks out only [AgentContract at f973840](https://github.com/DorianChn/AgentContract/tree/f9738406582b8911bb2fe00b6a58dfd227609069) into `agentcontract/`. It runs against synthetic sites on the runner and leaves JSON reports there for the duration of the job. Your repo needs no Node project, secrets or deployment. To test your application, [connect your own staging releases](#check-your-own-staging-releases).
 
-The gate returns the higher of the two contract exit codes. Check `$?` in Bash or `$LASTEXITCODE` in PowerShell immediately after each command.
+### Expected gate results
+
+| Workflow input | Local command | Exit | What the log shows |
+| --- | --- | --- | --- |
+| `equivalent` | `npm run gate -- equivalent` | 0 | PASS twice. Same instant and price in different formats. |
+| `normal` | `npm run gate -- normal` | 0 | PASS twice. Both values are unchanged. |
+| `shifted` | `npm run gate -- shifted` | 1 | FAIL twice. The deadline moves by +8 hours and the price by +148401 cents. |
+| `unavailable` | `npm run gate -- unavailable` | 2 | ERROR twice. The candidate manifest returns HTTP 404. No business verdict. |
+
+Both nonzero exits fail the gate step. **1** means a completed comparison violated the contract. **2** means the check could not finish, for example due to configuration, a timeout or a network error. The gate returns the higher of the two codes. For local checks, read `$?` in Bash or `$LASTEXITCODE` in PowerShell immediately after each command.
 
 ## Read the live evidence
 
@@ -60,9 +68,24 @@ node cli.mjs --baseline http://127.0.0.1:43173/baseline/store --candidate http:/
 
 With `--json -`, stdout contains JSON and stderr carries the human-readable summary. Omit the option to save a fresh report in `runs/`, or pass a new filename. Existing reports are never overwritten. Keep reports private if they contain sensitive responses.
 
+### Check your own staging releases
+
+Version 0.1 supports the Open Agentic Web browser bridge with `get_deadline(eventId)` or `get_price(productId)`. A plain JSON endpoint or an arbitrary action is outside its scope.
+
 1. Edit a copy of the [deadline](contracts/deadline.json) or [price](contracts/price.json) contract. Specify the item ID and the exact baseline and candidate URLs in `authorizedNetworks`. Use only trusted read-only networks you own or have explicit permission to test.
 2. Use canonical HTTPS network URLs or loopback HTTP, ending in the network name. Allow the CLI caller `http://127.0.0.1:43174` in your staging site's CORS, frame policy and bridge caller list. The public fixture publisher allows only the hosted demo caller.
 3. Expose the action through `actions.agentTools` and the front agent's matching `website_` toolbox. Set its effect to `read` and its availability to `bridge`. See the [fixture handlers](fixtures/store-actions.js) and [publisher setup](lib/store.mjs). Replace both URLs and the contract file in the command above.
+
+For CI, add a second checkout of your repository before the trial's last step. This puts your contract in `app/` alongside the tool in `agentcontract/`.
+
+```yaml
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: app
+          persist-credentials: false
+```
+
+Replace the last step with the [single-contract command](#run-a-single-contract) using your two authorized staging URLs and `--contract ../app/contracts/price.json`. Omit `--json -` to save the report locally. Use non-sensitive test data. Logs include URLs, IDs and values, and a report write error sends the JSON to stdout.
 
 ## Verify or integrate
 
@@ -83,7 +106,7 @@ The first command runs the upstream guesthouse check. The deadline experiment an
 
 [This repository's workflow](.github/workflows/agentcontract.yml) runs on pushes to `main`, pull requests targeting `main` and manual dispatch. [Run #1](https://github.com/DorianChn/AgentContract/actions/runs/49098301523) passed on commit [1fb9430](https://github.com/DorianChn/AgentContract/commit/1fb9430d644fc17b1bd2821d1e00c48619d46a9b) with synthetic sites on the Ubuntu runner. The final gate defaults to `equivalent`. Selecting `shifted` or `unavailable` manually should fail that step.
 
-The [manual-only example](docs/agentcontract.yml) depends on this project's scripts and fixtures. To test a site you control, use the [single-contract command](#run-a-single-contract) with your own authorized URLs and contract.
+The [manual trial](#try-it-in-your-github-repo) skips the project test suite and runs only setup and the selected gate.
 
 ## Optional model access
 
