@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DorianChn/AgentContract
-          ref: f9738406582b8911bb2fe00b6a58dfd227609069
+          ref: 864efba0d240a74ba81c359f15637455c7494376
           path: agentcontract
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

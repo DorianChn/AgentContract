@@ -29,7 +29,7 @@ Setup fetches the pinned upstream repository into `.local/reference`. If browser
 2. Choose **Actions → AgentContract trial → Run workflow**. Leave `equivalent` selected and run it. Open **contracts → Gate the selected candidate** to see both verdicts.
 3. Run it again with `shifted` to see a regression block the job. Use `unavailable` to see how a failed read differs.
 
-The trial checks out only [AgentContract at f973840](https://github.com/DorianChn/AgentContract/tree/f9738406582b8911bb2fe00b6a58dfd227609069) into `agentcontract/`. It runs against synthetic sites on the runner and leaves JSON reports there for the duration of the job. Your repo needs no Node project, secrets or deployment. To test your application, [connect your own staging releases](#check-your-own-staging-releases).
+The trial checks out only [AgentContract at 864efba](https://github.com/DorianChn/AgentContract/tree/864efba0d240a74ba81c359f15637455c7494376) into `agentcontract/`. It runs against synthetic sites on the runner and leaves JSON reports there for the duration of the job. Your repo needs no Node project, secrets or deployment. To test your application, [connect your own staging releases](#check-your-own-staging-releases).
 
 ### Expected gate results
 
