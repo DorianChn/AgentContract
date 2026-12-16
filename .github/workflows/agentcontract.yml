@@ -54,3 +54,31 @@ jobs:
         env:
           CANDIDATE: ${{ inputs.candidate || 'equivalent' }}
         run: npm run gate -- "$CANDIDATE"
+
+  trial:
+    name: Standalone trial
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Start with an empty workspace
+        run: test -z "$(ls -A)"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: trial
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/agentcontract.yml
+            /.github/trial-smoke.mjs
+      - name: Load the trial steps without checking out the application
+        shell: bash
+        run: |
+          test ! -e package.json
+          test ! -e trial/package.json
+          test ! -e agentcontract
+          yq -o=json '.' trial/docs/agentcontract.yml > trial/template.json
+          node trial/.github/trial-smoke.mjs prepare
+      - name: Run the template checkout and setup
+        uses: ./trial
+      - name: Verify all four gate outcomes
+        run: node trial/.github/trial-smoke.mjs verify

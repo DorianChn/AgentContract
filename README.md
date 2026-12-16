@@ -113,6 +113,8 @@ The first command runs the upstream guesthouse check. The deadline experiment an
 
 The [manual trial](#try-it-in-your-github-repo) skips the project test suite and runs only setup and the selected gate.
 
+To reproduce the **Standalone trial** job, open [Actions → AgentContract](https://github.com/DorianChn/AgentContract/actions/workflows/agentcontract.yml), select **Run workflow** and keep `equivalent` selected. The job starts in an empty workspace, loads [the trial template](docs/agentcontract.yml) and its [test helper](.github/trial-smoke.mjs), then runs the pinned checkout and setup once. It checks all four choices against their expected exits and JSON reports. Only the test helper treats the expected exits 1 and 2 as successful checks. The copied workflow still fails on either exit.
+
 ## Optional model access
 
 For optional provider access, expand the model selector and choose **Use my OpenAI key (BYOK)**. The only permitted external router is `https://api.openai.com/v1`. Select `gpt-4.1-mini` or `gpt-4.1` and review the cost notice. One scenario may send up to 16 model requests with synthetic instructions, tool definitions and results. Provider charges may apply. Cancel stops further work. A missing key, rejected request, timeout or unsupported tool call stops the comparison with **Execution error** and clears the previous report. Switch back to simulation explicitly.
