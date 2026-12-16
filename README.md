@@ -21,7 +21,7 @@ npm run gate -- equivalent
 
 Expect two `AgentContract PASS` lines and exit **0**. Open the folder printed after `Evidence` for `deadline-equivalent.json`, `price-equivalent.json` and `summary.json`.
 
-Setup fetches the pinned upstream repository into `.local/reference`. If browser discovery fails, set `CHROME` to the browser executable. Each gate starts and stops its own local fixtures. Keep ports 43173–43174 free for the gate and 8080 and 43170–43175 free for the full suite.
+Setup fetches the pinned upstream repository into `.local/reference`. If browser discovery fails, set `CHROME` to the browser executable. The gate and `ci:verify` request two loopback ports per comparison and hold them through the browser reads. Concurrent runs can share a checkout. Each report records the actual caller and publisher URLs. Other commands still use fixed ports (8080 and 43170–43175 across the full suite).
 
 ## Try it in your GitHub repo
 
@@ -60,15 +60,19 @@ For the local UI, start `npm run demo` and open [the caller](http://127.0.0.1:43
 
 ## Run a single contract
 
-Start `npm run store`. In a second terminal, run this command. Expect exit 1 and an exact difference of 148401 cents. Stop the store with Ctrl+C when finished.
+For a self-contained price check, use `--fixture`. The two URLs select local examples. The CLI serves them on its own ports, so no separate store process is needed. Expect exit 1 and a difference of 148401 cents.
 
 ```sh
-node cli.mjs --baseline http://127.0.0.1:43173/baseline/store --candidate http://127.0.0.1:43173/shifted/store --contract contracts/price.json --json -
+node cli.mjs --fixture --baseline http://127.0.0.1:43173/baseline/store --candidate http://127.0.0.1:43173/shifted/store --contract contracts/price.json --json -
 ```
+
+Fixture mode accepts only the built-in store URLs listed in the contract. It keeps the file unchanged and records its hash in `templateSHA256`. The report's `contractSHA256` covers the effective contract with the assigned addresses.
 
 With `--json -`, stdout contains JSON and stderr carries the human-readable summary. Omit the option to save a fresh report in `runs/`, or pass a new filename. Existing reports are never overwritten. Keep reports private if they contain sensitive responses.
 
 ### Check your own staging releases
+
+**Remove `--fixture` for your own URLs.** The CLI uses the fixed caller origin `http://127.0.0.1:43174` registered by your site. If that port is busy, it returns exit 2. To exercise this path locally, start `npm run store` on port 43173, run the example above without `--fixture` in another terminal and stop the store with Ctrl+C.
 
 Version 0.1 supports the Open Agentic Web browser bridge with `get_deadline(eventId)` or `get_price(productId)`. A plain JSON endpoint or an arbitrary action is outside its scope.
 
@@ -85,7 +89,7 @@ For CI, add a second checkout of your repository before the trial's last step. T
           persist-credentials: false
 ```
 
-Replace the last step with the [single-contract command](#run-a-single-contract) using your two authorized staging URLs and `--contract ../app/contracts/price.json`. Omit `--json -` to save the report locally. Use non-sensitive test data. Logs include URLs, IDs and values, and a report write error sends the JSON to stdout.
+Replace the last step with the [single-contract command](#run-a-single-contract) without `--fixture`, using your two authorized staging URLs and `--contract ../app/contracts/price.json`. Omit `--json -` to save the report locally. Use non-sensitive test data. Logs include URLs, IDs and values, and a report write error sends the JSON to stdout.
 
 ## Verify or integrate
 
@@ -100,6 +104,7 @@ npm run byok:check
 
 The first command runs the upstream guesthouse check. The deadline experiment and verification suite return 0 when the expected violations and errors are detected. For a release decision, run the CLI or a gate.
 
+- `ci:verify` runs the pinned partner checker on both live URLs for each of six comparisons before the browser reads. It also checks a missing manifest, a timeout and a disallowed URL.
 - `sites:check` builds both sites on loopback and checks all three downloads against the rendered receipts and publisher files.
 - `check-interop.mjs` checks the two-agent path, consent, private fields and five failure cases.
 - `byok:check` generates an ephemeral test marker and substitutes a local provider only in memory. It verifies six comparisons, three downloads, credential isolation and 16 failure cases. No external inference or account is required.

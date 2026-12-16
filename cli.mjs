@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { once } from 'node:events';
 import { parseArgs } from 'node:util';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -7,9 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { verifyPins, revision } from './pins.mjs';
 import { authorize, evaluate } from './lib/rules.mjs';
 import { callerFiles, cliOrigin, serve, json } from './lib/files.mjs';
+import { startFixture } from './lib/fixture.mjs';
 import { withChrome, readTarget } from './lib/browser.mjs';
 
-const usage = 'node cli.mjs --baseline URL --candidate URL --contract FILE [--json FILE|-] [--timeout-ms 15000]';
+const usage = 'node cli.mjs --baseline URL --candidate URL --contract FILE [--json FILE|-] [--timeout-ms 15000] [--fixture]';
 const cwd = process.cwd();
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const report = { version: '0.1.0', runId: randomUUID(), startedUTC: new Date().toISOString(),
@@ -21,35 +23,54 @@ const pathFromCaller = file => resolve(cwd, file);
 
 try {
   const { values } = parseArgs({ options: { baseline: type, candidate: type, contract: type,
-    json: type, 'timeout-ms': type, help: { type: 'boolean' } } });
+    fixture: { type: 'boolean' }, json: type, 'timeout-ms': type, help: { type: 'boolean' } } });
   if (values.help) {
     console.log(usage + '\nUse only authorized read-only networks. 0 pass, 1 violation, 2 error.');
+    console.log('--fixture serves the built-in local store and caller on isolated loopback ports.');
     process.exit(0);
   }
   if (values.json) output = values.json === '-' ? '-' : pathFromCaller(values.json);
-  const { baseline, candidate, contract } = values;
+  const { contract } = values;
+  let { baseline, candidate } = values;
   const timeout = Number(values['timeout-ms'] ?? '15000');
   if (!baseline || !candidate || !contract) throw Error(usage);
   if (!Number.isInteger(timeout) || timeout < 1 || timeout > 25000) throw Error('timeout-ms must be 1..25000');
   const source = await readFile(pathFromCaller(contract));
-  const rule = JSON.parse(source);
+  let rule = JSON.parse(source);
   authorize(rule, baseline, candidate, cliOrigin);
+  const digest = data => createHash('sha256').update(data).digest('hex');
   Object.assign(report, { baseline, candidate, contract: rule,
-    contractSHA256: createHash('sha256').update(source).digest('hex'), timeoutMs: timeout });
+    contractSHA256: digest(source), timeoutMs: timeout });
   stage = 'runtime';
   verifyPins();
-  const peers = [baseline, candidate];
-  const stop = await serve(cliOrigin, callerFiles(peers), { peers });
+  let caller = cliOrigin;
+  let stop;
   try {
-    await withChrome([cliOrigin, ...peers.map(p => new URL(p).origin)], async (cdp, browser) => {
+    if (values.fixture) {
+      ({ caller, baseline, candidate, rule, stop } = await startFixture(rule, baseline, candidate));
+      authorize(rule, baseline, candidate, caller);
+      Object.assign(report, { caller, baseline, candidate, contract: rule,
+        templateSHA256: report.contractSHA256, contractSHA256: digest(json(rule)) });
+    } else {
+      const peers = [baseline, candidate];
+      stop = await serve(caller, callerFiles(peers), { peers });
+    }
+    // The verification parent runs the official checker against these same live listeners.
+    if (values.fixture && process.send && process.env.AGENTCONTRACT_PREFLIGHT === '1') {
+      const ready = once(process, 'message', { signal: AbortSignal.timeout(50000) });
+      process.send({ caller, baseline, candidate });
+      if ((await ready)[0] !== 'continue') throw Error('Fixture preflight stopped');
+    }
+    const peers = [baseline, candidate];
+    await withChrome([caller, ...peers.map(p => new URL(p).origin)], async (cdp, browser) => {
       report.browser = browser;
       for (const [side, target] of Object.entries({ baseline, candidate })) {
         stage = side;
-        report.reads[side] = await readTarget(cdp, rule, target, timeout);
+        report.reads[side] = await readTarget(cdp, caller, rule, target, timeout);
       }
       stage = 'runtime';
     });
-  } finally { stop(); }
+  } finally { stop?.(); }
   stage = 'comparison';
   report.comparison = evaluate(rule, report.reads.baseline, report.reads.candidate);
   report.status = report.comparison.verdict;
