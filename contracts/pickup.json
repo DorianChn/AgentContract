@@ -1,0 +1,16 @@
+{
+  "action": "get_pickup",
+  "args": { "orderId": "orchid-17" },
+  "field": "pickupLocation",
+  "relation": "preserve-nonblank",
+  "authorizedNetworks": [
+    "http://127.0.0.1:43173/baseline/store",
+    "http://127.0.0.1:43173/normal/store",
+    "http://127.0.0.1:43173/equivalent/store",
+    "http://127.0.0.1:43173/empty/store",
+    "http://127.0.0.1:43173/blank/store",
+    "http://127.0.0.1:43173/missing/store",
+    "http://127.0.0.1:43173/null/store",
+    "http://127.0.0.1:43173/unavailable/store"
+  ]
+}

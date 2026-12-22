@@ -47,13 +47,15 @@ try {
   let stop;
   try {
     if (values.fixture) {
-      ({ caller, baseline, candidate, rule, stop } = await startFixture(rule, baseline, candidate));
+      const fixture = await startFixture(rule, baseline, candidate);
+      ({ caller, baseline, candidate, rule, stop } = fixture);
+      if (fixture.fixtureResponses) report.fixtureResponses = fixture.fixtureResponses;
       authorize(rule, baseline, candidate, caller);
       Object.assign(report, { caller, baseline, candidate, contract: rule,
         templateSHA256: report.contractSHA256, contractSHA256: digest(json(rule)) });
     } else {
       const peers = [baseline, candidate];
-      stop = await serve(caller, callerFiles(peers), { peers });
+      stop = await serve(caller, callerFiles(peers, rule.action), { peers });
     }
     // The verification parent runs the official checker against these same live listeners.
     if (values.fixture && process.send && process.env.AGENTCONTRACT_PREFLIGHT === '1') {
@@ -100,7 +102,8 @@ if (report.error) line(report.error.stage + ' error — ' + report.error.message
 else {
   const result = report.comparison;
   line('Expected ' + JSON.stringify(result.expected) + '  →  received ' + JSON.stringify(result.actual));
-  line(result.deltaCents !== undefined
+  if (result.field === 'pickupLocation') line('Baseline pickupLocation ' + JSON.stringify(result.baseline));
+  else line(result.deltaCents !== undefined
     ? 'Delta ' + result.deltaCents + ' cents (' + result.expectedCents + ' → ' + result.actualCents + ')'
     : 'Delta ' + result.deltaHours + ' h (' + result.deltaMs + ' ms)');
 }

@@ -2,7 +2,7 @@
 
 **A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 
-AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks the returned deadline and price, saves the receipts and gives CI an exit code.
+AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks deadlines, prices and whether a published pickup location disappears. It saves the receipts and gives CI an exit code.
 
 [**Try the free demo**](https://agentcontract-judge-79059d8.pages.dev/) · [Run in your repo](#try-it-in-your-github-repo) · [Project CI](https://github.com/DorianChn/AgentContract/actions/workflows/agentcontract.yml) · [Sample results](docs/demo-results.json)
 
@@ -42,6 +42,10 @@ The trial checks out only [AgentContract at 864efba](https://github.com/DorianCh
 
 Both nonzero exits fail the gate step. **1** means a completed comparison violated the contract. **2** means the check could not finish, for example due to configuration, a timeout or a network error. The gate returns the higher of the two codes. For local checks, read `$?` in Bash or `$LASTEXITCODE` in PowerShell immediately after each command.
 
+## Check for a lost pickup location
+
+An unassigned order can omit its pickup desk. Once a buyer has one, an otherwise valid response that drops the field breaks the contract. Run `npm run pickup:verify` after setup for all seven cases. Run `npm run gate -- pickup missing` for a single failing gate (exit 1). The [pickup guide](docs/pickup.md) covers the editable contract, raw evidence and the difference between missing, empty and JSON `null`. This third check runs in the CLI and project tests. The hosted demo and the pinned manual trial still cover deadline and price.
+
 ## Read the live evidence
 
 The default mode simulates tool selection. Each click still makes four live reads from [Orchid Box Office](https://agentcontract-orchid-79059d8.pages.dev/) on a second origin. The two releases use synthetic data. Only the returned values determine the verdict.
@@ -74,9 +78,9 @@ With `--json -`, stdout contains JSON and stderr carries the human-readable summ
 
 **Remove `--fixture` for your own URLs.** The CLI uses the fixed caller origin `http://127.0.0.1:43174` registered by your site. If that port is busy, it returns exit 2. To exercise this path locally, start `npm run store` on port 43173, run the example above without `--fixture` in another terminal and stop the store with Ctrl+C.
 
-Version 0.1 supports the Open Agentic Web browser bridge with `get_deadline(eventId)` or `get_price(productId)`. A plain JSON endpoint or an arbitrary action is outside its scope.
+Version 0.1 supports the Open Agentic Web browser bridge with `get_deadline(eventId)`, `get_price(productId)` or `get_pickup(orderId)`. A plain JSON endpoint or an arbitrary action is outside its scope.
 
-1. Edit a copy of the [deadline](contracts/deadline.json) or [price](contracts/price.json) contract. Specify the item ID and the exact baseline and candidate URLs in `authorizedNetworks`. Use only trusted read-only networks you own or have explicit permission to test.
+1. Edit a copy of the [deadline](contracts/deadline.json), [price](contracts/price.json) or [pickup](contracts/pickup.json) contract. Specify the item ID and the exact baseline and candidate URLs in `authorizedNetworks`. Use only trusted read-only networks you own or have explicit permission to test.
 2. Use canonical HTTPS network URLs or loopback HTTP, ending in the network name. Allow the CLI caller `http://127.0.0.1:43174` in your staging site's CORS, frame policy and bridge caller list. The public fixture publisher allows only the hosted demo caller.
 3. Expose the action through `actions.agentTools` and the front agent's matching `website_` toolbox. Set its effect to `read` and its availability to `bridge`. See the [fixture handlers](fixtures/store-actions.js) and [publisher setup](lib/store.mjs). Replace both URLs and the contract file in the command above.
 
@@ -104,7 +108,7 @@ npm run byok:check
 
 The first command runs the upstream guesthouse check. The deadline experiment and verification suite return 0 when the expected violations and errors are detected. For a release decision, run the CLI or a gate.
 
-- `ci:verify` runs the pinned partner checker on both live URLs for each of six comparisons before the browser reads. It also checks a missing manifest, a timeout and a disallowed URL.
+- `ci:verify` runs the pinned partner checker on both live URLs for each of six comparisons before the browser reads. It also checks a missing manifest, a timeout and a disallowed URL, then runs the seven [pickup cases](docs/pickup.md).
 - `sites:check` builds both sites on loopback and checks all three downloads against the rendered receipts and publisher files.
 - `check-interop.mjs` checks the two-agent path, consent, private fields and five failure cases.
 - `byok:check` generates an ephemeral test marker and substitutes a local provider only in memory. It verifies six comparisons, three downloads, credential isolation and 16 failure cases. No external inference or account is required.
@@ -125,7 +129,7 @@ Use this option only on a trusted copy. The page handles the credential in memor
 
 The [CLI reader](lib/probe.mjs) loads the caller graph, resolves the peer, verifies a shared read and executes it directly via the publisher bridge without model access. The [rules](lib/rules.mjs) compare whole-second timestamps with explicit offsets, or nonnegative amounts in cents and dollars using integer cents. Use decimal strings for high precision because JSON numbers may be rounded before comparison. Fractional cents, identity mismatches and unsupported values stop the run with exit 2. A declared read effect cannot guarantee that an untrusted handler is safe.
 
-The six synthetic comparisons cover two invariants. They give no estimate of real-world detection rates. This snapshot strips run metadata from the opening example and keeps only summarized preflight results. Live runs generate their own receipts. See [upstream versions and attribution](THIRD_PARTY.md).
+The synthetic cases cover three specific business rules. They give no estimate of real-world detection rates. This snapshot strips run metadata from the opening example and keeps only summarized preflight results. Live runs generate their own receipts. See [upstream versions and attribution](THIRD_PARTY.md).
 
 ## License
 

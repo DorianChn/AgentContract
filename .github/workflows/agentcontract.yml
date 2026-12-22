@@ -46,7 +46,7 @@ jobs:
         run: npm run example
       - name: Reproduce the original deadline experiment
         run: npm test
-      - name: Verify both contracts and all three CLI exit codes
+      - name: Verify deadline, price and pickup contracts and CLI exit codes
         run: npm run ci:verify
       - name: Build and test the two static sites on loopback
         run: npm run sites:check

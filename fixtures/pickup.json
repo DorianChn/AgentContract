@@ -1,0 +1,9 @@
+{
+  "baseline":   { "orderId": "orchid-17", "pickupLocation": "North desk" },
+  "normal":     { "orderId": "orchid-17", "pickupLocation": "North desk" },
+  "equivalent": { "orderId": "orchid-17", "pickupLocation": "  North desk  " },
+  "empty":      { "orderId": "orchid-17", "pickupLocation": "" },
+  "blank":      { "orderId": "orchid-17", "pickupLocation": "  \t " },
+  "missing":    { "orderId": "orchid-17" },
+  "null":       { "orderId": "orchid-17", "pickupLocation": null }
+}
