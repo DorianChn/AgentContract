@@ -22,7 +22,10 @@ const dollars = cents => {
   return (n < 0n ? '-' : '') + '$' + digits.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + digits.slice(-2);
 };
 const byok = $('#byok'), credential = $('#credential'), model = $('#model');
-let current, active;
+const terms = $('#terms'), pickup = $('#pickup'), version = $('#version'), runPickup = $('#run-pickup');
+let current, active, failureReport;
+const lead = $('#lead').textContent;
+const pickupMode = () => pickup.getAttribute('aria-pressed') === 'true';
 $('#endpoint').textContent = endpoint;
 for (const name of models) model.add(new Option(name, name));
 function syncMode() {
@@ -33,6 +36,7 @@ function syncMode() {
 }
 byok.onchange = model.onchange = () => {
   syncMode();
+  pickup.disabled = byok.checked;
   reset('Ready');
   $('.ticket').dataset.state = 'ready';
   $('#scenario').textContent = 'Choose a scenario';
@@ -60,16 +64,24 @@ function fingerprint(id) {
 
 function row({ contract, comparison: c, reads }) {
   const time = contract.action === 'get_deadline';
-  const change = time ? signed(c.deltaHours) + ' h' :
+  const locationCheck = contract.action === 'get_pickup';
+  const state = locationCheck && c.actual.state;
+  const change = locationCheck ? (state === 'present' ? 'Kept' : 'Lost') : time ? signed(c.deltaHours) + ' h' :
     (BigInt(c.deltaCents) > 0n ? '+' : '') + dollars(c.deltaCents);
   const line = el('div', '', 'result');
   const label = el('div', '', 'label');
-  label.append(el('strong', time ? 'Deadline' : 'Ticket price'), el('code', contract.action));
+  label.append(el('strong', locationCheck ? 'Pickup location' : time ? 'Deadline' : 'Ticket price'), el('code', contract.action));
   const values = el('div', '', 'values');
   for (const [key, text] of [['expected', 'Expected'], ['actual', 'Returned']]) {
     const cell = el('div', '');
     const raw = c[key];
-    cell.append(el('span', text), el('b', time ? c[key + 'UTC'].slice(11, 16) + ' UTC' : dollars(c[key + 'Cents'])),
+    if (locationCheck) {
+      const expected = key === 'expected';
+      const display = { present: c.actual.value?.trim(), missing: 'Field missing', empty: 'Empty string', blank: 'Whitespace' };
+      cell.append(el('span', text), el('b', expected ? 'Nonblank' : display[state]),
+        el('small', expected ? 'Was ' + JSON.stringify(c.baseline) :
+          state === 'missing' ? 'Key omitted' : JSON.stringify(raw.value), 'literal'));
+    } else cell.append(el('span', text), el('b', time ? c[key + 'UTC'].slice(11, 16) + ' UTC' : dollars(c[key + 'Cents'])),
       el('small', time ? raw.slice(11) : raw.amount + ' ' + raw.unit));
     values.append(cell);
   }
@@ -90,16 +102,22 @@ function row({ contract, comparison: c, reads }) {
     const item = el('div', '');
     item.append(el('span', side === 'baseline' ? 'Baseline' : 'Candidate'),
       el('code', new URL(target, location.origin).pathname), el('pre', JSON.stringify(receipt.result, null, 2)));
+    if (receipt.requestId) item.append(el('code', 'Request ID ' + receipt.requestId, 'request-id'));
     pair.append(item);
   }
-  details.append(el('summary', 'Inspect full receipts'), el('p', time ? 'Same UTC instant, zero tolerance.' : 'Same product and same integer number of cents.'),
+  details.append(el('summary', 'Inspect full receipts'), el('p', locationCheck ?
+    'The same order must retain a nonblank pickupLocation.' : time ? 'Same UTC instant, zero tolerance.' : 'Same product and same integer number of cents.'),
     el('pre', JSON.stringify({ input: contract.args, comparison: c, reads }, null, 2)));
   record.append(title, pair, details);
   $('#receipts').append(record);
 }
 
 function reset(source) {
-  current = null;
+  current = failureReport = null;
+  $('#save-error').hidden = true;
+  $('#download').hidden = false;
+  $('#partner-result').textContent = $('#official details pre').textContent = $('#check-status').textContent = '';
+  $('#official details').open = false;
   $('#progress').textContent = '';
   $('#view-results').hidden = true;
   $('#rows').replaceChildren();
@@ -116,13 +134,15 @@ function show(source, variant, reports) {
   const failure = reports.some(r => r.comparison.verdict === 'FAIL');
   const live = source === 'Live browser run';
   const mode = live ? (byok.checked ? 'byok' : 'browser-mock') : 'recorded';
+  const desk = reports[0].contract.action === 'get_pickup';
   current = { source, mode, variant, reports };
   $('#verdict').textContent = failure ? 'Block release' : 'Checks passed';
   $('.ticket').dataset.state = failure ? 'fail' : 'pass';
-  $('#scenario').textContent = { normal: 'Unchanged control', shifted: 'Real regression', equivalent: 'Equivalent rewrite' }[variant];
+  $('#scenario').textContent = desk ? version.selectedOptions[0].text : { normal: 'Unchanged control', shifted: 'Real regression', equivalent: 'Equivalent rewrite' }[variant];
   $('#description').textContent = live
     ? (byok.checked ? 'BYOK · ' + model.value + ' requested.' : 'Simulated model · browser://mock.') +
-      ' Four fresh browser receipts. Only the returned action data determines the verdict.'
+      (desk ? ' Two fresh receipts for order orchid-17. The location must contain a non-space character.' :
+        ' Four fresh browser receipts. Only the returned action data determines the verdict.')
     : 'Recorded CLI example. Run a scenario above to replace these saved values with fresh browser receipts.';
   $('#stamp').textContent = live ? reports.at(-1).reads.candidate.readAt.replace('T', ' ').slice(0, 19) + ' UTC' : reports[0].date;
   for (const report of reports) row(report);
@@ -130,7 +150,8 @@ function show(source, variant, reports) {
   if (live) fingerprint(reports[0].reads.baseline.receipt.requestId);
   $('#download').disabled = false;
   $('#view-results').hidden = !live;
-  showChecks(variant);
+  $('#view-results').textContent = desk ? 'View pickup result and save JSON ↓' : 'View both results and save JSON ↓';
+  if (!desk) showChecks(variant);
 }
 
 async function showChecks(variant) {
@@ -156,13 +177,18 @@ function errorState(error) {
 }
 
 async function run(variant, config) {
+  const desk = pickupMode();
   const external = byok.checked;
-  const controls = [...buttons, byok, model, credential];
+  if (desk && external) return;
+  const controls = [...buttons, terms, pickup, runPickup, version, byok, model, credential];
   controls.forEach(b => b.disabled = true);
   reset('Live browser run');
   $('.ticket').dataset.state = 'busy';
-  const baseline = config.publisher + '/baseline/store';
-  const candidate = config.publisher + '/' + variant + '/store';
+  const prefix = config.publisher + (desk ? '/pickup-' : '/');
+  const baseline = prefix + 'baseline/store';
+  const candidate = prefix + variant + '/store';
+  const contracts = desk ? [{ key: 'pickup', rule: config.pickup }] : config.contracts;
+  let stage = 'authorization', reads;
   try {
     if (external) {
       active = providerRun(credential.value.trim(), model.value);
@@ -171,12 +197,13 @@ async function run(variant, config) {
     credential.value = '';
     const reports = [];
     let step = 0;
-    for (const { key, rule } of config.contracts) {
+    for (const { key, rule } of contracts) {
       authorize(rule, baseline, candidate, location.origin);
-      const reads = {};
+      reads = {};
       for (const [side, target] of Object.entries({ baseline, candidate })) {
+        stage = side;
         step++;
-        $('#progress').textContent = `Read ${step} of ${config.contracts.length * 2} · ${side} ${key}`;
+        $('#progress').textContent = `Read ${step} of ${contracts.length * 2} · ${side} ${key}`;
         $('#scenario').textContent = 'Reading ' + side + ' · ' + rule.action;
         const timeout = AbortSignal.timeout(external ? 90000 : 15000);
         const signal = external ? AbortSignal.any([active.signal, timeout]) : timeout;
@@ -184,11 +211,30 @@ async function run(variant, config) {
         reads[side] = await Promise.race([read(rule, target, {}, active), new Promise((_, reject) =>
           signal.addEventListener('abort', () => reject(Error('Read interrupted')), { once: true }))]);
       }
+      stage = 'comparison';
       reports.push({ contract: rule, reads, comparison: evaluate(rule, reads.baseline, reads.candidate) });
     }
     show('Live browser run', variant, reports);
   } catch (error) {
-    if (!external) errorState(error);
+    if (desk) {
+      errorState(error);
+      failureReport = { source: 'Live browser run', mode: 'browser-mock', variant, status: 'ERROR', exit: 2,
+        contract: config.pickup, baseline, candidate, reads, failedReceipt: error.failedReceipt,
+        error: { stage, message: error.message } };
+      $('#scenario').textContent = 'No verdict · ' + stage;
+      $('#description').textContent = 'Live pickup check stopped. No business verdict was issued.';
+      $('#rows').append(el('p', error.failedReceipt ?
+        'The browser rejected the response. Check the field type.' :
+        'Check the publisher connection and retry.'));
+      $('#rows').prepend(el('strong', 'Pickup location · get_pickup'));
+      if (error.failedReceipt?.requestId)
+        $('#rows').append(el('code', 'Request ID ' + error.failedReceipt.requestId, 'request-id'));
+      $('#receipts').append(el('pre', JSON.stringify(failureReport, null, 2)));
+      $('#download').hidden = true;
+      $('#save-error').hidden = false;
+      $('#view-results').hidden = false;
+      $('#view-results').textContent = 'View error report ↓';
+    } else if (!external) errorState(error);
     else {
       errorState(Error(!active ? 'Enter a valid key for this run.' :
         active.signal.aborted ? 'BYOK run cancelled.' : 'BYOK could not complete the authorized reads.'));
@@ -200,23 +246,46 @@ async function run(variant, config) {
     $('#cancel').hidden = true;
     controls.forEach(b => b.disabled = false);
     syncMode();
+    pickup.disabled = byok.checked;
   }
 }
 
-$('#download').onclick = () => {
-  if (!current) return;
+function download(report, prefix) {
+  if (!report) return;
   const link = el('a', '');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' }));
-  const prefix = current.mode === 'recorded' ? 'agentcontract-recorded-' : 'agentcontract-';
-  link.download = prefix + current.variant + '.json';
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+  link.download = 'agentcontract-' + prefix + report.variant + '.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-};
+}
+$('#download').onclick = () => download(current, pickupMode() ? 'pickup-' :
+  current?.mode === 'recorded' ? 'recorded-' : '');
+$('#save-error').onclick = () => download(failureReport, 'pickup-error-');
 
 try {
   const config = await load('/config.json');
-  byok.disabled = false;
-  $('#consent').textContent = 'Each run allows four read-only calls to ' + config.publisher + ' for orchid-17.';
+  function selectGroup(desk) {
+    reset('Ready');
+    $('.ticket').dataset.state = 'ready';
+    terms.setAttribute('aria-pressed', String(!desk));
+    pickup.setAttribute('aria-pressed', String(desk));
+    $('#lead').textContent = desk ? 'An order can still load after its pickup desk disappears. Check two sites for free.' : lead;
+    $('#routing').hidden = $('.controls').hidden = desk;
+    $('#pickup-controls').hidden = !desk;
+    $('#scenario').textContent = desk ? 'Waiting for a live read' : 'Choose a scenario';
+    if (desk) {
+      $('#rows').append(el('strong', 'Pickup location · get_pickup'),
+        el('p', 'Run the check to compare the published desk with this release.'));
+    }
+    $('#consent').textContent = (desk ? 'Simulated model · Two' : 'Four') +
+      ' read-only calls to ' + config.publisher + ' for orchid-17.';
+  }
+  terms.onclick = () => { if (pickupMode()) selectGroup(false); };
+  pickup.onclick = () => { if (!pickupMode()) selectGroup(true); };
+  version.onchange = () => selectGroup(true);
+  runPickup.onclick = () => run(version.value, config);
+  byok.disabled = terms.disabled = pickup.disabled = runPickup.disabled = false;
+  $('#consent').textContent = 'Four read-only calls to ' + config.publisher + ' for orchid-17.';
   for (const button of buttons) {
     button.onclick = () => run(button.dataset.variant, config);
     button.disabled = false;
@@ -224,4 +293,6 @@ try {
   const saved = await Promise.all(config.contracts.map(c => load('/archive/' + c.key + '-shifted.json')));
   if (!current && !byok.checked && !buttons[0].disabled && !$('.ticket').dataset.state)
     show('Recorded CLI example', 'shifted', saved);
-} catch (error) { errorState(error); }
+} catch (error) {
+  if (!$('.ticket').dataset.state) errorState(error);
+}

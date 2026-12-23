@@ -22,10 +22,27 @@
   <section class="stage">
     <div class="intro">
       <h1>Same ticket. <br>Same terms?</h1>
-      <p>A valid timestamp can shift a deadline by eight hours. Check the time and price across two sites for free. No key needed.</p>
+      <p id="lead">A valid timestamp can shift a deadline by eight hours. Check two sites for free. No key needed.</p>
+      <div class="switch" role="group" aria-label="Choose a contract">
+        <button id="terms" aria-pressed="true" disabled>Time &amp; price</button>
+        <button id="pickup" aria-pressed="false" disabled>Pickup location</button>
+      </div>
+      <div id="pickup-controls" data-ui hidden>
+        <p>The desk may change. Its name must still contain text for the same order.</p>
+        <label for="version">Candidate release</label>
+        <select id="version" autocomplete="off">
+          <option value="missing">Field removed</option>
+          <option value="empty">Empty string</option>
+          <option value="blank">Whitespace only</option>
+          <option value="equivalent">Extra spaces around the name</option>
+          <option value="normal">Unchanged desk</option>
+          <option value="null">Null value · type error</option>
+        </select>
+        <button id="run-pickup" disabled>Run pickup check <span aria-hidden="true">→</span></button>
+      </div>
       <details id="routing">
         <summary id="mode">Simulated model · Optional BYOK</summary>
-        <p>Simulation needs no key. Both modes read live fixtures. Local rules decide the verdict.</p>
+        <p>Simulation needs no key. Both modes read live fixtures. Local rules decide the verdict. Turn off BYOK to check pickup locations.</p>
         <label><input id="byok" type="checkbox" autocomplete="off" disabled> Use my OpenAI key (BYOK)</label>
         <div id="settings" hidden>
           <p id="notice">Each click sends synthetic prompts and tool results directly to <b id="endpoint"></b>.
@@ -69,6 +86,7 @@
     <div class="heading">
       <h2>Run evidence</h2>
       <button id="download" disabled>Save JSON ↓</button>
+      <button id="save-error" hidden>Save error JSON ↓</button>
     </div>
     <p id="description"></p>
     <article id="official" class="record" data-ui hidden>

@@ -41,14 +41,15 @@ try {
   const { dir } = await import('./check-demo.mjs');
   const data = traffic.filter(e => /\/(price|deadline)\.json$/.test(e.path));
   assert.equal(data.length, 12);
-  assert.equal(traffic.filter(e => e.path.endsWith('/bridge/action-bridge.html')).length, 24);
+  const bridges = traffic.filter(e => e.path.endsWith('/bridge/action-bridge.html'));
+  assert.equal(bridges.length, 48);
   const manifestReads = traffic.filter(e => /^\/[^/]+\/agent-manifest\.json$/.test(e.path));
-  assert.equal(manifestReads.length, 12);
+  assert.equal(manifestReads.length, 24);
   assert(manifestReads.every(r => r.origin === audit.caller));
   for (const variant of ['normal', 'equivalent', 'shifted']) {
     const download = JSON.parse(readFileSync(join(dir, 'agentcontract-' + variant + '.json')));
     const reports = download.reports;
-    assert.deepEqual(reports.map(r => r.contract.action), audit.readActions);
+    assert.deepEqual(reports.map(r => r.contract.action), audit.readActions.slice(0, 2));
     for (const { contract, reads } of reports) {
       const field = contract.action.slice(4);
       for (const [side, read] of Object.entries(reads)) {
@@ -66,8 +67,28 @@ try {
       }
     }
   }
+  const pickups = traffic.filter(e => e.path.endsWith('/pickup.json'));
+  assert.equal(pickups.length, 12);
+  assert.equal(audit.readActions[2], 'get_pickup');
+  for (const variant of ['missing', 'normal', 'equivalent', 'empty', 'null', 'blank']) {
+    const name = variant === 'null' ? 'error-null' : variant;
+    const download = JSON.parse(readFileSync(join(dir, 'agentcontract-pickup-' + name + '.json')));
+    const report = variant === 'null' ? download : download.reports[0];
+    assert.equal(report.contract.action, 'get_pickup');
+    for (const side of ['baseline', 'candidate']) {
+      const path = '/pickup-' + (side === 'baseline' ? 'baseline' : variant) + '/pickup.json';
+      const sent = pickups.shift();
+      assert.equal(sent.path, path);
+      assert.equal(sent.sha256, audit.files['publisher' + path]);
+      const body = JSON.parse(readFileSync(join(root, 'publisher', path)));
+      if (variant === 'null' && side === 'candidate') {
+        assert.equal(body.pickupLocation, null);
+        assert.equal(report.reads.candidate, undefined);
+      } else assert.deepEqual(report.reads[side].receipt.result, body);
+    }
+  }
   writeFileSync(join(dir, 'publisher-requests.json'), json(traffic));
-  console.log('6 cases, 12 manifest reads, 24 bridge loads, 12 payloads. All three downloads match.');
+  console.log('12 cases, 24 manifest reads, 48 bridge loads, 24 payloads. Downloads match, including the rejected null case.');
 } finally {
   for (const server of servers) {
     server.close();

@@ -44,11 +44,11 @@ Both nonzero exits fail the gate step. **1** means a completed comparison violat
 
 ## Check for a lost pickup location
 
-An unassigned order can omit its pickup desk. Once a buyer has one, an otherwise valid response that drops the field breaks the contract. Run `npm run pickup:verify` after setup for all seven cases. Run `npm run gate -- pickup missing` for a single failing gate (exit 1). The [pickup guide](docs/pickup.md) covers the editable contract, raw evidence and the difference between missing, empty and JSON `null`. This third check runs in the CLI and project tests. The hosted demo and the pinned manual trial still cover deadline and price.
+An unassigned order can omit its pickup desk. Once a buyer has one, an otherwise valid response that drops the field breaks the contract. Run `npm run pickup:verify` after setup for all seven cases. Run `npm run gate -- pickup missing` for a single failing gate (exit 1). The [pickup guide](docs/pickup.md) covers the editable contract, raw evidence and the difference between missing, empty and JSON `null`. To test it in a browser, run `npm run demo` and open [the local caller](http://127.0.0.1:43172/). Select **Pickup location** → **Field removed** → **Run pickup check**. Compare the request IDs under **Run evidence** and save the live JSON. The hosted demo and pinned manual trial still cover deadline and price.
 
 ## Read the live evidence
 
-The default mode simulates tool selection. Each click still makes four live reads from [Orchid Box Office](https://agentcontract-orchid-79059d8.pages.dev/) on a second origin. The two releases use synthetic data. Only the returned values determine the verdict.
+The default mode simulates tool selection. Each **Time & price** run makes four live reads from [Orchid Box Office](https://agentcontract-orchid-79059d8.pages.dev/) on a second origin. The two releases use synthetic data. Only the returned values determine the verdict.
 
 | Scenario | Deadline returned | Price returned | Decision |
 | --- | --- | --- | --- |
@@ -109,7 +109,7 @@ npm run byok:check
 The first command runs the upstream guesthouse check. The deadline experiment and verification suite return 0 when the expected violations and errors are detected. For a release decision, run the CLI or a gate.
 
 - `ci:verify` runs the pinned partner checker on both live URLs for each of six comparisons before the browser reads. It also checks a missing manifest, a timeout and a disallowed URL, then runs the seven [pickup cases](docs/pickup.md).
-- `sites:check` builds both sites on loopback and checks all three downloads against the rendered receipts and publisher files.
+- `sites:check` builds both sites on loopback and checks the time, price and pickup downloads against the rendered receipts and publisher files. It also verifies that disconnecting the publisher clears the prior result.
 - `check-interop.mjs` checks the two-agent path, consent, private fields and five failure cases.
 - `byok:check` generates an ephemeral test marker and substitutes a local provider only in memory. It verifies six comparisons, three downloads, credential isolation and 16 failure cases. No external inference or account is required.
 

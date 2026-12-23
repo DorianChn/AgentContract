@@ -2,6 +2,14 @@
 
 An order can exist before the ticket office assigns a desk. The read action therefore requires the order ID and permits an optional string for the location. Once a buyer has a location, a new release must keep a nonblank location for **the same order**.
 
+## Try the browser demo
+
+After setup, run `npm run demo` and open [AgentContract](http://127.0.0.1:43172/). Select **Pickup location**, choose a candidate and run the check. The CLI example and saved partner checks on the initial screen cover time and price only. Switching to pickup clears them. This mode uses simulated tool selection and two fresh browser reads of synthetic data. No model key is used.
+
+The ticket shows the requirement, baseline and returned field. **Run evidence** shows the action results and request IDs. **Save JSON** includes both receipts. Extra spaces and the unchanged desk pass. Empty text, whitespace alone and a missing field block the release. A null value causes a bridge type error. **Save error JSON** preserves the current failure and any completed read without issuing a business verdict. A failed connection before an action starts has no action request ID.
+
+The browser uses separate `/pickup-<version>/store` networks on the paired publisher. The separate CLI fixture keeps its original URLs. Use the CLI's `unavailable` case for the manifest 404 control.
+
 ## Try the contract
 
 Use Node 24.x (24.4 or later), Git and Chrome or Chromium. On Windows PowerShell use `npm.cmd`. Run from the project root.

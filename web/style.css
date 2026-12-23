@@ -32,17 +32,17 @@ nav { display: flex; gap: 34px; }
   grid-template-columns: 40fr 56fr;
   gap: 5vw;
   align-items: center;
-  padding-block: clamp(40px, 6vw, 110px) clamp(64px, 8vw, 136px);
+  padding-block: clamp(28px, 4vh, 60px) clamp(44px, 7vh, 84px);
 }
 .intro { max-width: 455px; }
 h1 { font-weight: 560; font-size: clamp(56px, 6vw, 83px); line-height: .98; letter-spacing: -.05em; }
-.intro > p { margin-block: 25px 36px; font-size: clamp(18px, 1.44vw, 22px); max-width: 36ch; }
+.intro > p { margin-block: 20px 12px; font-size: clamp(18px, 1.44vw, 22px); max-width: 36ch; }
 .controls { display: grid; gap: 10px; max-width: 325px; }
 [hidden] { display: none !important; }
-#routing { background: transparent; padding: 0; margin: -12px 0 16px; font-size: 15px; }
-#routing summary { max-width: 325px; padding: 10px 0; border-block: 1px solid #59957a; }
+#routing { background: transparent; padding: 0; margin: -12px 0 10px; font-size: 16px; }
+#routing summary { max-width: 325px; padding: 10px 0; }
 #routing label { display: block; margin: 12px 0 6px; font-weight: 600; cursor: pointer; }
-#routing p { font-size: 14px; margin-top: 10px; }
+#routing p { font-size: 16px; margin-top: 10px; }
 #routing select, #credential { display: block; width: 100%; padding: 10px; border: 1px solid; font: inherit; color: var(--ink); }
 #byok { accent-color: var(--ink); width: 17px; height: 17px; vertical-align: middle; }
 #cancel { background: transparent; color: var(--red); text-decoration: underline; }
@@ -76,7 +76,7 @@ button[data-variant="equivalent"]:hover { background: var(--paper); }
 button[data-variant="normal"] { background: transparent; color: var(--ink); min-height: 42px; }
 button[data-variant="normal"]:hover { text-decoration: underline; text-underline-offset: 4px; }
 :focus-visible { outline: 3px solid #98521e; outline-offset: 4px; }
-.intro p.note { font-size: 14px; color: var(--muted); margin-block: 16px 0; max-width: 43ch; overflow-wrap: anywhere; }
+.intro p.note { font-size: 16px; color: var(--muted); margin-block: 16px 0; max-width: 43ch; overflow-wrap: anywhere; }
 .ticket {
   background: var(--paper);
   --pad: clamp(20px, 2.6vw, 44px);
@@ -118,7 +118,7 @@ h2 { font-size: clamp(26px, 2.2vw, 34px); line-height: 1.1; letter-spacing: -.04
 #evidence, footer { background: var(--ground); }
 #evidence { padding-block: 58px; }
 #evidence h2 { font-size: clamp(32px, 3.5vw, 54px); }
-#evidence p { margin: 16px 0 28px; max-width: 76ch; }
+#evidence p { margin: 16px 0 28px; max-width: 60ch; }
 #evidence #official p { margin-bottom: 0; }
 #check-status { text-align: right; }
 #download { min-height: 46px; }
@@ -127,7 +127,7 @@ details { padding: 0 22px; background: var(--paper); margin-top: 8px; }
 .record details { padding-inline: 0; margin-top: 0; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 15px; }
 .pair span { margin-right: 12px; }
-.pair code { font-size: 14px; color: var(--muted); }
+.pair code { font: 15px/1.5 Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
 .pair pre { margin: 8px 0 0; }
 details[open] { padding-bottom: 20px; }
 details p { overflow-wrap: anywhere; }
@@ -138,7 +138,7 @@ details[open] summary:after { content: '−'; }
 summary span { margin-left: auto; text-align: right; }
 pre {
   white-space: pre-wrap; overflow-wrap: anywhere; background: var(--ink); color: var(--mint);
-  padding: 20px; font: 14px/1.55 Consolas, monospace; max-height: 460px; overflow: auto;
+  padding: 20px; font: 16px/1.5 Consolas, monospace; max-height: 460px; overflow: auto;
 }
 footer { padding-block: 12px 40px; font-size: 15px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -161,7 +161,7 @@ footer { padding-block: 12px 40px; font-size: 15px; }
   .intro { max-width: none; }
   h1 { font-size: clamp(46px, 7.6vw, 62px); }
   h1 br { display: none; }
-  .intro > p { max-width: 56ch; margin-block: 17px 22px; }
+  .intro > p { max-width: 56ch; margin-block: 17px 12px; }
   .controls { max-width: none; grid-template-columns: 1fr 1fr; }
   .intro p.note { max-width: none; }
   .values b { font-size: clamp(18px, 4.6vw, 25px); }
@@ -190,4 +190,37 @@ footer { padding-block: 12px 40px; font-size: 15px; }
   #evidence { padding-block: 36px; }
   details { padding-inline: 11px; }
   pre { padding: 12px; }
+}
+
+.switch { display: flex; gap: 22px; margin: 0 0 22px; }
+.switch button {
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  min-height: 44px;
+  padding: 0;
+  border-bottom: 3px solid transparent;
+}
+.switch button:disabled { cursor: not-allowed; }
+.switch button:hover, .switch button[aria-pressed=true] { color: var(--ink); border-color: currentColor; }
+#pickup-controls { display: grid; gap: 10px; max-width: 355px; }
+#pickup-controls p { margin-bottom: 8px; }
+#pickup-controls label { font-weight: 620; font-size: 15px; }
+#version { background: var(--paper); color: inherit; padding: 10px; border: 1px solid var(--muted); font: inherit; width: 100%; min-width: 0; }
+.literal { white-space: pre-wrap; overflow-wrap: anywhere; }
+.request-id { display: block; font-size: 13px; overflow-wrap: anywhere; margin-top: 10px; }
+#rows > p { margin-top: 8px; overflow-wrap: anywhere; }
+.ticket[data-state="error"] .ticket-head { background: var(--red); }
+@media (max-width: 800px) {
+  #pickup-controls { max-width: none; }
+}
+@media (max-width: 555px) {
+  .switch { gap: 16px; margin-bottom: 14px; }
+  .switch button { font-size: 15px; }
+  #version, #run-pickup { font-size: 16px; }
+  .intro, #pickup-controls, #version { min-width: 0; }
+  .record { padding-inline: 14px; }
+  .label { flex-wrap: wrap; gap: 4px; }
+  #save-error { min-height: 46px; font-size: 14px; padding-inline: 12px; }
+  #evidence .heading { flex-wrap: wrap; }
 }
