@@ -63,6 +63,13 @@ async function run(name, variant, expected, { timeout, unauthorized } = {}) {
   assert.equal(report.exit, status);
   assert.equal(report.status, ['PASS', 'FAIL', 'ERROR'][report.exit]);
   if (report.exit === 2) assert(report.error && !report.comparison);
+  summary.cases.push({ key, command: 'node ' + args.join(' '), exit: status, status: report.status,
+    caller: report.caller, baseline: report.baseline, candidate: report.candidate,
+    comparison: report.comparison, error: report.error, officialExit });
+  if (verification) {
+    if (report.error?.cleanup) throw Error(key + ' — ' + report.error.message + ' — ' + report.error.cleanup);
+    assert.equal(status, expected, key + ' unexpected exit' + (report.error ? ' — ' + report.error.message : ''));
+  }
   if (ready) {
     summary.official.baseline = officialExit[0];
     summary.official[variant] = officialExit[1];
@@ -91,10 +98,6 @@ async function run(name, variant, expected, { timeout, unauthorized } = {}) {
     if (name === 'price') assert.equal(report.comparison.deltaCents, variant === 'shifted' ? '148401' : '0');
     if (name === 'deadline') assert.equal(report.comparison.deltaMs, variant === 'shifted' ? 28800000 : 0);
   }
-  summary.cases.push({ key, command: 'node ' + args.join(' '), exit: status, status: report.status,
-    caller: report.caller, baseline: report.baseline, candidate: report.candidate,
-    comparison: report.comparison, error: report.error, officialExit });
-  if (verification) assert.equal(status, expected, key + ' unexpected exit');
   return report;
 }
 

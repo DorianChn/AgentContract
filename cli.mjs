@@ -78,7 +78,9 @@ try {
   report.status = report.comparison.verdict;
   report.exit = report.status === 'PASS' ? 0 : 1;
 } catch (error) {
-  report.error = { stage, message: error.message };
+  report.error = error instanceof SuppressedError
+    ? { stage, message: error.suppressed.message, cleanup: error.error.message }
+    : { stage, message: error.message };
 }
 report.finishedUTC = new Date().toISOString();
 if (output !== '-') {
@@ -98,8 +100,10 @@ if (report.contract) {
   line(report.contract.action + ' ' + JSON.stringify(report.contract.args) + '  ·  ' + report.contract.relation);
   line('Base ' + report.baseline + '\nNext ' + report.candidate);
 }
-if (report.error) line(report.error.stage + ' error — ' + report.error.message);
-else {
+if (report.error) {
+  line(report.error.stage + ' error — ' + report.error.message);
+  if (report.error.cleanup) line('cleanup error — ' + report.error.cleanup);
+} else {
   const result = report.comparison;
   line('Expected ' + JSON.stringify(result.expected) + '  →  received ' + JSON.stringify(result.actual));
   if (result.field === 'pickupLocation') line('Baseline pickupLocation ' + JSON.stringify(result.baseline));
