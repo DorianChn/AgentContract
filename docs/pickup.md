@@ -4,7 +4,11 @@ An order can exist before the ticket office assigns a desk. The read action ther
 
 ## Try the browser demo
 
-After setup, run `npm run demo` and open [AgentContract](http://127.0.0.1:43172/). Select **Pickup location**, choose a candidate and run the check. The CLI example and saved partner checks on the initial screen cover time and price only. Switching to pickup clears them. This mode uses simulated tool selection and two fresh browser reads of synthetic data. No model key is used.
+The [public demo](https://agentcontract-judge-79059d8.pages.dev/) checks deadlines, prices and pickup locations without setup. The [pinned standalone trial](agentcontract.yml) checks deadlines and prices only.
+
+Select **Pickup location**, choose **Field removed** and click **Run pickup check**. To run locally after setup, use `npm run demo` and open [the local caller](http://127.0.0.1:43172/).
+
+The browser makes two live reads of synthetic data using simulated tool selection. No model key is used. The CLI example and saved partner checks on the initial screen cover time and price only. Switching to pickup clears them.
 
 The ticket shows the requirement, baseline and returned field. **Run evidence** shows the action results and request IDs. **Save JSON** includes both receipts. Extra spaces and the unchanged desk pass. Empty text, whitespace alone and a missing field block the release. A null value causes a bridge type error. **Save error JSON** preserves the current failure and any completed read without issuing a business verdict. A failed connection before an action starts has no action request ID.
 
@@ -62,4 +66,4 @@ node cli.mjs --baseline http://127.0.0.1:43173/baseline/store --candidate http:/
 
 For staging, replace both URLs and the contract path. Omit `--json -` to save in `runs/`. Keep reports and logs private. A release job should propagate the CLI exit unchanged.
 
-The rule treats text as present when JavaScript `trim()` leaves at least one character. Changed nonblank desk names pass. It cannot verify physical location, opening hours, invisible characters outside that whitespace set or whether the text is useful. The hosted demo and pinned standalone trial cover deadlines and prices only.
+The rule treats text as present when JavaScript `trim()` leaves at least one character. Changed nonblank desk names pass. It cannot verify physical location, opening hours, invisible characters outside that whitespace set or whether the text is useful.

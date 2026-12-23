@@ -29,7 +29,7 @@ Setup fetches the pinned upstream repository into `.local/reference`. If browser
 2. Choose **Actions → AgentContract trial → Run workflow**. Leave `equivalent` selected and run it. Open **contracts → Gate the selected candidate** to see both verdicts.
 3. Run it again with `shifted` to see a regression block the job. Use `unavailable` to see how a failed read differs.
 
-The trial checks out only [AgentContract at 864efba](https://github.com/DorianChn/AgentContract/tree/864efba0d240a74ba81c359f15637455c7494376) into `agentcontract/`. It runs against synthetic sites on the runner and leaves JSON reports there for the duration of the job. Your repo needs no Node project, secrets or deployment. To test your application, [connect your own staging releases](#check-your-own-staging-releases).
+The standalone trial checks deadlines and prices only. It checks out [AgentContract at bd9b687](https://github.com/DorianChn/AgentContract/tree/bd9b6875744f57fa7c8539490d357d4e98ec90cd) into `agentcontract/`. It runs against synthetic sites on the runner and leaves JSON reports there for the duration of the job. Your repo needs no Node project, secrets or deployment. To test your application, [connect your own staging releases](#check-your-own-staging-releases).
 
 ### Expected gate results
 
@@ -44,11 +44,13 @@ Both nonzero exits fail the gate step. **1** means a completed comparison violat
 
 ## Check for a lost pickup location
 
-An unassigned order can omit its pickup desk. Once a buyer has one, an otherwise valid response that drops the field breaks the contract. Run `npm run pickup:verify` after setup for all seven cases. Run `npm run gate -- pickup missing` for a single failing gate (exit 1). The [pickup guide](docs/pickup.md) covers the editable contract, raw evidence and the difference between missing, empty and JSON `null`. To test it in a browser, run `npm run demo` and open [the local caller](http://127.0.0.1:43172/). Select **Pickup location** → **Field removed** → **Run pickup check**. Compare the request IDs under **Run evidence** and save the live JSON. The hosted demo and pinned manual trial still cover deadline and price.
+An unassigned order can omit its pickup desk. Once a buyer has one, an otherwise valid response that drops the field breaks the contract. Run `npm run pickup:verify` after setup for all seven cases. Run `npm run gate -- pickup missing` for a single failing gate (exit 1). The [pickup guide](docs/pickup.md) covers the editable contract, raw evidence and the difference between missing, empty and JSON `null`.
+
+Open the [live demo](https://agentcontract-judge-79059d8.pages.dev/) or run `npm run demo` and open [the local caller](http://127.0.0.1:43172/). Select **Pickup location** → **Field removed** → **Run pickup check**. Compare the request IDs under **Run evidence** and save the live JSON.
 
 ## Read the live evidence
 
-The default mode simulates tool selection. Each **Time & price** run makes four live reads from [Orchid Box Office](https://agentcontract-orchid-79059d8.pages.dev/) on a second origin. The two releases use synthetic data. Only the returned values determine the verdict.
+Chrome tests on the public demo covered deadlines, prices and pickup locations. **Time & price** makes four live reads from [Orchid Box Office](https://agentcontract-orchid-79059d8.pages.dev/) on a second origin. **Pickup location** makes two. These tests used synthetic data and simulated tool selection. Local rules determine the verdict. Real model inference, independent developer trials and external CI adoption remain unverified.
 
 | Scenario | Deadline returned | Price returned | Decision |
 | --- | --- | --- | --- |
@@ -56,7 +58,7 @@ The default mode simulates tool selection. Each **Time & price** run makes four 
 | Equivalent rewrite | 00:30 UTC | 14.99 dollars | Both pass |
 | Real regression | 08:30 UTC | 1,499 dollars | Block for +8 hours and +148,401 cents |
 
-All three comparisons use the same product and event, Orchid 17, on 9 January 2027. The [partner checker](https://github.com/cognizant-ai-labs/agentic-web/blob/0fcb1164e6bc8e0e24378d93226002e929231d9a/skills/agentify-website/scripts/check_partner.mjs) checked network discovery and bridge availability. All four public networks returned exit 0 in the 13 December 2026 preflight. The checker reports the publisher's same-origin bridge redirect. The browser follows it. Formal competition validation remains unverified.
+All three comparisons use the same product and event, Orchid 17, on 9 January 2027. The [partner checker](https://github.com/cognizant-ai-labs/agentic-web/blob/0fcb1164e6bc8e0e24378d93226002e929231d9a/skills/agentify-website/scripts/check_partner.mjs) checked network discovery and bridge availability. All four networks used for time and price returned exit 0 in the 13 December 2026 preflight. The checker reports the publisher's same-origin bridge redirect. The browser follows it. Formal competition validation remains unverified.
 
 Expand **Inspect full receipts** to match the page to your download. A free live report has `source` set to `Live browser run` and `mode` set to `browser-mock`. In each `reports[].reads.candidate`, `execution.agents` shows `reader` and `store_reader`. The adjacent `receipt.result` holds the original answer.
 
