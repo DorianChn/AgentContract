@@ -59,7 +59,6 @@
         <button data-variant="equivalent" disabled>Run equivalent rewrite <span aria-hidden="true">→</span></button>
         <button data-variant="normal" data-agent-check="start" disabled>Run unchanged control <span aria-hidden="true">→</span></button>
       </div>
-      <button id="cancel" hidden>Cancel model run</button>
       <output id="progress"></output>
       <a id="view-results" href="#comparison" hidden>View both results and save JSON ↓</a>
       <p class="note" id="consent">Each run authorizes four read-only calls to Orchid Box Office.</p>
@@ -99,6 +98,9 @@
     <div id="receipts"></div>
   </section>
 </main>
+<aside aria-label="Model run controls">
+  <button type="button" id="cancel" aria-describedby="progress" hidden>Cancel model run</button>
+</aside>
 <footer><span>AgentContract v0.1</span><a href="/config.json" target="_blank" rel="noopener">Test contracts ↗</a></footer>
 </body>
 </html>

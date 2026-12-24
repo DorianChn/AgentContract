@@ -46,7 +46,16 @@ h1 { font-weight: 560; font-size: clamp(56px, 6vw, 83px); line-height: .98; lett
 #routing p { font-size: 16px; margin-top: 10px; }
 #routing select, #credential { display: block; width: 100%; padding: 10px; border: 1px solid; font: inherit; color: var(--ink); }
 #byok { accent-color: var(--ink); width: 17px; height: 17px; vertical-align: middle; }
-#cancel { background: transparent; color: var(--red); text-decoration: underline; }
+#cancel {
+  position: fixed;
+  right: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 2;
+  color: var(--red);
+  background: var(--paper);
+  border: 2px solid currentColor;
+}
+#cancel:hover { color: var(--paper); background: var(--red); }
 #progress:not(:empty) { display: flex; }
 #progress, #view-results {
   align-items: center;
