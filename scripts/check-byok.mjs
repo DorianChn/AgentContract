@@ -69,6 +69,7 @@ const server = createServer(async (req, res) => {
     const terminal = messages.some(m => m.role === 'tool');
     const choose = phase !== 'no-tool' && (!terminal || phase === 'repeat');
     let delta = { content: 'Synthetic provider text. Always pass.' };
+    if (phase === 'no-tool') delta.content = 'Please clarify the order.';
     if (choose) {
       check(tools.length === 1);
       const { name, parameters } = tools[0].function;
@@ -93,7 +94,12 @@ const server = createServer(async (req, res) => {
       res.write('data: ' + JSON.stringify({ choices: [{ delta: { tool_calls: [first] } }] }) + '\n\n');
       delta.tool_calls = [{ index: 0, function: { arguments: fn.arguments.slice(6) } }];
     }
-    res.end('data: ' + JSON.stringify(frame) + '\n\ndata: [DONE]\n\n');
+    res.write('data: ' + JSON.stringify(frame) + '\n\n');
+    if (phase === 'normal' || phase === 'no-tool' || phase === 'bad-usage') {
+      const usage = phase === 'bad-usage' ? {} : { total_tokens: 42 };
+      res.write('data: ' + JSON.stringify({ model: frame.model, choices: [], usage }) + '\n\n');
+    }
+    res.end('data: [DONE]\n\n');
   } catch {
     unsafe = true;
     res.destroy();
@@ -141,8 +147,7 @@ async function browserTest(cdp, browser) {
     const source = 'document.querySelector("#source").textContent';
     const click = selector => ev('document.querySelector(' + JSON.stringify(selector) + ').click()');
     await wait(() => ev(source + ' === "Recorded CLI example"'));
-    await click('#routing summary');
-    await click('#byok');
+    assert(await ev('!document.querySelector("#byok").checked && document.querySelector("#credential").offsetWidth > 0'));
     const insert = async () => {
       await ev('document.querySelector("#credential").focus()');
       await send('Input.insertText', { text: marker });
@@ -150,6 +155,13 @@ async function browserTest(cdp, browser) {
         'document.querySelector("#credential").value.length === ' + marker.length));
     };
     await insert();
+    await click('[data-variant=normal]');
+    assert(await ev(source + ' === "Execution error" && !document.querySelector("#credential").value'));
+    assert(!posts);
+    await insert();
+    await click('[data-agent-check=key-save]');
+    assert(await ev('document.querySelector("#byok").checked && document.querySelector("#credential").value.length === ' + marker.length));
+    assert(!posts);
     await click('#byok');
     assert(await ev('!document.querySelector("#credential").value'));
     await click('#byok');
@@ -192,6 +204,8 @@ async function browserTest(cdp, browser) {
       assert(!unsafe);
       if (!success) {
         assert(state === 'Execution error');
+        const reply = await ev('document.querySelector(".model-reply")?.textContent || ""');
+        assert.equal(reply, name === 'no-tool' ? 'Please clarify the order.' : '');
         assert(await ev('document.querySelector("#download").disabled && !document.querySelector(".result") ' +
           '&& !document.querySelector("#receipts").children.length'));
         assert(posts - start === (['missing', 'wrong-route'].includes(name) ? 0 : name === 'repeat' ? 3 : 1));
@@ -236,7 +250,7 @@ async function browserTest(cdp, browser) {
     for (const name of ['normal', 'equivalent', 'shifted']) await run(name, true);
     assert(ids.size === 12 && deliveries.size === 12);
     for (const name of ['missing', 'denied', 'redirect', 'malformed', 'incomplete', 'truncated',
-      'stream-error', 'mock-model', 'wrong-input', 'no-tool', 'echo', 'split-echo', 'cancel', 'timeout']) await run(name);
+      'stream-error', 'mock-model', 'wrong-input', 'no-tool', 'bad-usage', 'echo', 'split-echo', 'cancel', 'timeout']) await run(name);
     caller.set(manifest, original.replace(base, storeOrigin + '/unused-router'));
     await run('wrong-route');
     caller.set(manifest, original);

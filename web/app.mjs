@@ -28,14 +28,14 @@ const lead = $('#lead').textContent;
 const pickupMode = () => pickup.getAttribute('aria-pressed') === 'true';
 $('#endpoint').textContent = endpoint;
 for (const name of models) model.add(new Option(name, name));
-function syncMode() {
-  credential.value = '';
-  credential.disabled = !byok.checked;
+function syncMode(keepKey = false) {
+  if (!keepKey) credential.value = '';
   $('#settings').hidden = !byok.checked;
-  $('#mode').textContent = byok.checked ? 'BYOK · OpenAI · ' + model.value : 'Simulated model · Optional BYOK';
+  $('#mode').textContent = byok.checked ? 'BYOK · OpenAI · ' + model.value : 'Simulated model · No key needed';
 }
-byok.onchange = model.onchange = () => {
-  syncMode();
+byok.onchange = model.onchange = event => {
+  // Enabling BYOK and running a comparison are separate user actions.
+  syncMode(event.target === byok && byok.checked);
   pickup.disabled = byok.checked;
   reset('Ready');
   $('.ticket').dataset.state = 'ready';
@@ -43,7 +43,7 @@ byok.onchange = model.onchange = () => {
 };
 $('#cancel').onclick = () => active?.close();
 addEventListener('pagehide', () => { credential.value = ''; active?.close(); });
-addEventListener('pageshow', syncMode);
+addEventListener('pageshow', () => syncMode());
 byok.checked = false;
 syncMode();
 function fingerprint(id) {
@@ -180,6 +180,11 @@ async function run(variant, config) {
   const desk = pickupMode();
   const external = byok.checked;
   if (desk && external) return;
+  if (!external && credential.value) {
+    credential.value = '';
+    errorState(Error('Key cleared. Enable BYOK before running with a key, or leave it empty for simulation.'));
+    return;
+  }
   const controls = [...buttons, terms, pickup, runPickup, version, byok, model, credential];
   controls.forEach(b => b.disabled = true);
   reset('Live browser run');
@@ -238,6 +243,10 @@ async function run(variant, config) {
     else {
       errorState(Error(!active ? 'Enter a valid key for this run.' :
         active.signal.aborted ? 'BYOK run cancelled.' : 'BYOK could not complete the authorized reads.'));
+      if (stage === 'baseline' && active?.reply && !active.signal.aborted) {
+        $('#rows').append(el('strong', 'Model reply · Not a verdict'),
+          el('p', active.reply, 'model-reply'));
+      }
       $('#description').textContent = 'No fallback. Check the provider, model access and connection before retrying.';
     }
   } finally {
@@ -265,6 +274,7 @@ $('#save-error').onclick = () => download(failureReport, 'pickup-error-');
 try {
   const config = await load('/config.json');
   function selectGroup(desk) {
+    credential.value = '';
     reset('Ready');
     $('.ticket').dataset.state = 'ready';
     terms.setAttribute('aria-pressed', String(!desk));
@@ -284,7 +294,7 @@ try {
   pickup.onclick = () => { if (!pickupMode()) selectGroup(true); };
   version.onchange = () => selectGroup(true);
   runPickup.onclick = () => run(version.value, config);
-  byok.disabled = terms.disabled = pickup.disabled = runPickup.disabled = false;
+  credential.disabled = byok.disabled = terms.disabled = pickup.disabled = runPickup.disabled = false;
   $('#consent').textContent = 'Four read-only calls to ' + config.publisher + ' for orchid-17.';
   for (const button of buttons) {
     button.onclick = () => run(button.dataset.variant, config);

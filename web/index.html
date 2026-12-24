@@ -40,26 +40,24 @@
         </select>
         <button id="run-pickup" disabled>Run pickup check <span aria-hidden="true">→</span></button>
       </div>
-      <details id="routing">
-        <summary id="mode">Simulated model · Optional BYOK</summary>
-        <p>Simulation needs no key. Both modes read live fixtures. Local rules decide the verdict. Turn off BYOK to check pickup locations.</p>
-        <label><input id="byok" type="checkbox" autocomplete="off" disabled> Use my OpenAI key (BYOK)</label>
+      <section id="routing" aria-label="Model access">
+        <strong id="mode">Simulated model · No key needed</strong>
+        <input type="password" id="credential" data-agent-check="key" spellcheck="false" autocomplete="off"
+          autocapitalize="none" maxlength="512" aria-label="Optional OpenAI API key for one run"
+          placeholder="Optional OpenAI key for one run" aria-describedby="notice" disabled>
+        <label><input id="byok" data-agent-check="key-save" type="checkbox" autocomplete="off" disabled> Use my OpenAI key (BYOK)</label>
+        <p id="notice">Optional · Up to 16 requests per run to <b id="endpoint"></b>. Charges may apply.</p>
         <div id="settings" hidden>
-          <p id="notice">Each click sends synthetic prompts and tool results directly to <b id="endpoint"></b>.
-            Up to 16 model requests. Provider charges may apply. No fallback.</p>
           <label for="model">Model</label>
           <select id="model" autocomplete="off"></select>
-          <label for="credential">Key for one run</label>
-          <input type="password" id="credential" spellcheck="false" autocomplete="off" autocapitalize="none"
-            maxlength="512" aria-describedby="notice privacy" disabled>
-          <p id="privacy">This page handles the key in memory. It clears the field when you start.
-            Use only a trusted copy and decline password saving.</p>
+          <p>Each run sends synthetic prompts and results. No fallback. The field clears on start.
+            Decline password saving. Turn off BYOK to check pickup locations.</p>
         </div>
-      </details>
+      </section>
       <div class="controls">
         <button data-variant="shifted" disabled>Run real regression <span aria-hidden="true">→</span></button>
         <button data-variant="equivalent" disabled>Run equivalent rewrite <span aria-hidden="true">→</span></button>
-        <button data-variant="normal" disabled>Run unchanged control <span aria-hidden="true">→</span></button>
+        <button data-variant="normal" data-agent-check="start" disabled>Run unchanged control <span aria-hidden="true">→</span></button>
       </div>
       <button id="cancel" hidden>Cancel model run</button>
       <output id="progress"></output>
@@ -91,7 +89,7 @@
     <p id="description"></p>
     <article id="official" class="record" data-ui hidden>
       <div class="label"><strong>Official partner check</strong><b id="check-status">Saved CLI output</b></div>
-      <p>Saved partner preflight only. This checked discovery and bridge files. Stage One validation is unverified.</p>
+      <p>Saved partner preflight only. This checked discovery and bridge files. The separate Stage 1 page check is not shown here.</p>
       <pre id="partner-result"></pre>
       <details>
         <summary>Inspect saved checker output</summary>

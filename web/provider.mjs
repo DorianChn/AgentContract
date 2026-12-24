@@ -36,11 +36,23 @@ export async function providerFetch(url, init) {
   requireSafe(!data.includes(auth.slice(7)));
   const lines = data.trim().split(/\r?\n/).filter(s => s.trim() && !s.startsWith(':'));
   requireSafe(lines.pop()?.trim() === 'data: [DONE]');
-  for (const line of lines) {
+  let reportedModel;
+  for (const [index, line] of lines.entries()) {
     requireSafe(line.startsWith('data:'));
     let frame;
     try { frame = JSON.parse(line.slice(5)); } catch { throw Error('Invalid model stream'); }
-    requireSafe(!frame.error && frame.choices?.length === 1 && !frame.choices[0].delta?.refusal);
+    requireSafe(!frame.error && Array.isArray(frame.choices));
+    if (frame.model !== undefined) {
+      requireSafe(!reportedModel || frame.model === reportedModel);
+      reportedModel = frame.model;
+    }
+    // A stream may end with a usage-only chunk before [DONE].
+    if (!frame.choices.length) {
+      requireSafe(index > 0 && index === lines.length - 1 &&
+        Number.isSafeInteger(frame.usage?.total_tokens) && frame.usage.total_tokens >= 0);
+      continue;
+    }
+    requireSafe(frame.choices.length === 1 && !frame.choices[0].delta?.refusal);
   }
   return new Response(data);
 }
@@ -78,7 +90,9 @@ export function providerRun(credential, model) {
   const control = new AbortController();
   const { signal } = control;
   const clients = new Set();
+  let reply = '';
   return {
+    get reply() { return reply; },
     signal,
     open(Engine, originUrl) {
       signal.throwIfAborted();
@@ -94,7 +108,7 @@ export function providerRun(credential, model) {
       requireSafe(engine.byokRouter === endpoint && engine.userRouter.baseUrl === endpoint &&
         !engine.mockLLM && !engine.publisherFundedLLM && llm.baseUrl === endpoint &&
         !llm.mock && !llm.publisherFunded && llm.apiKey === credential);
-      agent.instructions = 'Call the single available tool exactly once with this exact JSON argument object: ' +
+      agent.instructions += '\n\nCall the single available tool exactly once with this exact JSON argument object: ' +
         JSON.stringify(args) + '. After receiving the tool result, reply briefly without calling another tool.';
       const chat = llm.chat.bind(llm);
       let turns = 0;
@@ -109,6 +123,11 @@ export function providerRun(credential, model) {
           (result.model === model || (result.model.startsWith(model) &&
             /^-\d{4}-\d{2}-\d{2}$/.test(result.model.slice(model.length)))));
         if (turns === 1) {
+          // A completed text-only reply can explain a stopped read. It supplies no evidence.
+          if (agent.name === 'reader' && result.finishReason === 'stop' && !result.toolCalls.length &&
+              typeof result.content === 'string' && !result.content.includes(credential)) {
+            reply = result.content.trim().slice(0, 600);
+          }
           const [call] = result.toolCalls;
           requireSafe(result.finishReason === 'tool_calls' && result.toolCalls.length === 1 &&
             typeof call.id === 'string' && call.id && call.function.name === input.tools[0].function.name &&
@@ -126,6 +145,7 @@ export function providerRun(credential, model) {
     },
     close() {
       control.abort();
+      reply = '';
       credential = '';
       for (const client of clients) {
         if (client.top?.llm) client.top.llm.apiKey = '';

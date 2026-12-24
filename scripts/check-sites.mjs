@@ -19,7 +19,32 @@ async function mount(name) {
   const host = new URL(audit[name]);
   const headers = readFileSync(join(root, name, '_headers'), 'utf8').trim().split('\n');
   assert.equal(headers.shift(), '/*');
-  const policy = Object.fromEntries(headers.map(s => s.trim().split(': ')));
+  const policy = {};
+  const scoped = new Map();
+  let target = policy;
+  for (const line of headers) {
+    if (line.startsWith('/')) {
+      assert(!scoped.has(line) && audit.files[name + line]);
+      target = { ...policy };
+      scoped.set(line, target);
+    } else if (line.trim() === '! Access-Control-Allow-Origin') {
+      assert.equal(target['Access-Control-Allow-Origin'], audit.caller);
+      delete target['Access-Control-Allow-Origin'];
+    } else {
+      const [key, value] = line.trim().split(': ');
+      assert(!Object.hasOwn(target, key) && value);
+      target[key] = value;
+    }
+  }
+  assert.equal(scoped.size, name === 'publisher' ? 33 : 3);
+  for (const file of Object.keys(audit.files).filter(file => file.startsWith(name + '/'))) {
+    const path = file.slice(name.length);
+    const discovery = name === 'publisher'
+      ? /^\/[^/]+\/(agent-manifest|links|store\.network)\.json$/.test(path)
+      : ['/agent-manifest.json', '/links.json', '/probe.network.json'].includes(path);
+    const cors = (scoped.get(path) ?? policy)['Access-Control-Allow-Origin'];
+    assert.equal(cors, discovery ? '*' : name === 'publisher' ? audit.caller : undefined, file);
+  }
   const server = createServer((req, res) => {
     const path = req.url === '/' ? '/index.html' : req.url;
     const key = name + path;
@@ -28,7 +53,7 @@ async function mount(name) {
     const bytes = readFileSync(join(root, key));
     if (sha(bytes) !== audit.files[key]) return res.writeHead(500).end();
     if (name === 'publisher') traffic.push({ path, origin: req.headers.origin, sha256: sha(bytes) });
-    res.writeHead(200, { ...policy, 'Content-Type': mime[extname(path)] }).end(bytes);
+    res.writeHead(200, { ...(scoped.get(path) ?? policy), 'Content-Type': mime[extname(path)] }).end(bytes);
   });
   server.listen(Number(host.port), host.hostname);
   await once(server, 'listening');
