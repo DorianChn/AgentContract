@@ -36,7 +36,7 @@ On Linux replace `npm.cmd` with `npm`. For additional signed receipt controls ru
 
 ## Copy the SDK smoke workflow
 
-**Local review only until SDK commit `5a70a5bbc34b4b2fca5af7523db13b60765faada` is published.** After publication, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
+**Local review only until the SDK commit pinned in the workflow (checkout `ref`) is published.** After publication, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
 
 Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts** followed by **16 unique browser receipts** across 21 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels), [written deadlines](docs/sdk.md#written-deadlines), [signed receipts](docs/sdk.md#signed-receipt-compatibility) and [bridge policy](docs/sdk.md#bridge-permissions-policy). This tests the package against synthetic sites. It does not exercise your app. CLI reports remain at 0.1.0.
 
