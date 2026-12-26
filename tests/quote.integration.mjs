@@ -21,9 +21,18 @@ try {
   const [date, price] = contract.checks;
   const { currencyField, ...nominal } = price;
   const base = { sku: 'box-9', expiresAt: '2027-01-21', fee: '1499', currencyUnit: 'cent', currency: 'USD' };
+  const weekday = { ...contract, checks: [date, { relation: 'weekday-date', field: 'expiresAt', textField: 'display' }] };
+  base.display = 'Thu, Jan 21, 2027';
+  const wrong = { ...base, display: 'Wed, Jan 21, 2027' };
   const { currency, ...missing } = base;
   left.set(base);
   const cases = [
+    ['weekday-control', contract, wrong, 0],
+    ['weekday-normal', weekday, base, 0],
+    ['weekday-equivalent', weekday, { ...base, display: 'Thursday, January 21, 2027' }, 0],
+    ['weekday-conflict', weekday, wrong, 1],
+    ['weekday-date-conflict', weekday, { ...base, display: 'Fri, Jan 22, 2027' }, 1],
+    ['weekday-unsupported', weekday, { ...base, display: 'next Thursday' }, 2],
     ['instant-control', { ...single, checks: [{ ...date, relation: 'same-instant' }] }, base, 2],
     ['nominal-control', { ...single, checks: [nominal] }, { ...base, currency: 'CAD' }, 0],
     ['date', { ...single, checks: [date] }, base, 0],
@@ -56,6 +65,16 @@ try {
       assert.deepEqual(read.receipt.result, { ...row, ...rule.args });
       assert.deepEqual(read.args, rule.args);
       assert.deepEqual(Object.keys(read.args), Object.keys(rule.args).sort());
+    }
+    if (rule === weekday && exit !== 2) {
+      const [unchanged, label] = report.comparison.checks;
+      assert.equal(unchanged.verdict, 'PASS');
+      assert.equal(label.expected.weekday, 'Thursday');
+      if (exit === 1) {
+        const reason = name === 'weekday-conflict' ? 'WEEKDAY_MISMATCH' : 'DATE_MISMATCH';
+        assert.equal(label.reason, reason);
+        assert.ok(stderr.includes(reason));
+      }
     }
     if (exit === 2) assert.equal(report.error.stage, 'comparison');
   }

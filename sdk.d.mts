@@ -1,4 +1,5 @@
 export type Check =
+  | { relation: 'weekday-date', field: string, textField: string }
   | { relation: 'same-instant' | 'same-date' | 'preserve-nonblank', field: string }
   | { relation: 'same-price', amountField: string, unitField: string, currencyField?: string };
 
@@ -16,6 +17,9 @@ type Money = { amount: string | number, unit: 'cent' | 'dollar', currency?: stri
 export type CheckResult = { verdict: Verdict } & (
   | { relation: 'same-instant', field: string, expected: string, actual: string,
       expectedUTC: string, actualUTC: string, deltaHours: number, deltaMs: number }
+  | { relation: 'weekday-date', field: string, textField: string,
+      expected: { date: string, weekday: string }, actual: { date: string, weekday: string, text: string },
+      reason?: 'DATE_MISMATCH' | 'WEEKDAY_MISMATCH' }
   | { relation: 'same-date', field: string, expected: string, actual: string, deltaDays: number }
   | ({ relation: 'same-price', amountField: string, unitField: string, currencyField?: string,
        expected: Money, actual: Money, expectedCents: string, actualCents: string } &

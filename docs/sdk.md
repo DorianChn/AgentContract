@@ -71,13 +71,28 @@ The [Draft 7 schema](../contract.schema.json) supports editor validation. Runtim
 
 ## Calendar dates, request parameters and currency
 
-Run `npm run quote:check` in a checkout with port 43174 free. Ten browser comparisons use synthetic shipping data on two loopback publishers. The [standalone consumer](../examples/consumer/check.mjs) imports only the installed package. Copy it and [contract.json](../examples/consumer/contract.json) into a separate project, install the local tarball as described below, configure the two approved network URLs and run `node check.mjs`. The two publishers must be running and allow the registered caller. The example prints the report and forwards exit 0, 1 or 2.
+Run `npm run quote:check` in a checkout with port 43174 free. Sixteen browser comparisons use synthetic shipping data on two loopback publishers. The [standalone consumer](../examples/consumer/check.mjs) imports only the installed package. Copy it and [contract.json](../examples/consumer/contract.json) into a separate project, install the local tarball as described below, configure the two approved network URLs and run `node check.mjs`. The two publishers must be running and allow the registered caller. The example prints the report and forwards exit 0, 1 or 2.
 
 - Use `same-date` for exact Gregorian YYYY-MM-DD values. Invalid dates, timestamps and mixed formats are errors. The signed `deltaDays` counts calendar boundaries, independent of the host time zone. Use `same-instant` for timestamp equivalence. Neither rule extracts dates or weekdays from prose.
 - Without `idField`, keep the original single nonblank string argument. With `idField`, name the nonblank string identifier echoed in both results. Supply 1–16 named arguments including that ID. Additional values may be strings, booleans or safe integers. No arrays or nested objects. Keys are serialized in ASCII order. The CLI digest still covers the original input bytes. Only the ID must be echoed. Review both raw receipts when checking other inputs.
 - Add `currencyField` to `same-price` to require matching currency codes. A USD to CAD change fails even at equal nominal amounts. Both codes are recorded, with reason `CURRENCY_CHANGED` and no cross-currency delta. Missing, lowercase or unknown codes are errors. Codes use the host Node Intl currency list excluding XXX and XTS. Pin Node and ICU for repeatability. This rule still assumes cent/dollar units and does no FX conversion. Without this mapping the old nominal comparison ignores currency, including changes between USD and CAD.
 
 The schema checks structure. The runtime enforces the link between idField and a nonblank argument, field separation and valid result values. Use trusted read-only publishers only.
+
+## Weekday labels
+
+Add this optional check to a v1 contract. Keep `same-date` to also detect an internally consistent move to a different day.
+
+```json
+[
+  { "relation": "same-date", "field": "expiresAt" },
+  { "relation": "weekday-date", "field": "expiresAt", "textField": "display" }
+]
+```
+
+Each release must supply a Gregorian YYYY-MM-DD field and one complete English label such as `Thu, Jan 21, 2027` or `Thursday, January 21, 2027`. Use full names or their first three letters, case-insensitive, a one- or two-digit day, a four-digit year and the punctuation and single spaces shown. Both fields must be distinct from each other and the ID. Local time zones do not affect the result.
+
+A valid candidate label naming another day returns DATE_MISMATCH first. For the same day, a contradictory weekday returns WEEKDAY_MISMATCH. Both are violations (1). A contradictory baseline, missing or malformed label, impossible date or unsupported grammar gives a comparison error (2, queue COMPARISON_ERROR). Prose, multiple dates, localized names and relative deadlines are outside this grammar. A missing field rejected earlier by the publisher can instead cause a read error (2).
 
 ## Concurrent runs and cancellation
 
@@ -141,4 +156,4 @@ export async function checkReleases(jobs) {
 
 ## Local package
 
-From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.1.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
+From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.2.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.

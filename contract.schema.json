@@ -29,6 +29,14 @@
       "items": {
         "oneOf": [
           {
+            "type": "object", "additionalProperties": false, "required": ["relation", "field", "textField"],
+            "properties": {
+              "relation": { "const": "weekday-date" },
+              "field": { "$ref": "#/definitions/field" },
+              "textField": { "$ref": "#/definitions/field" }
+            }
+          },
+          {
             "type": "object", "additionalProperties": false, "required": ["relation", "field"],
             "properties": {
               "relation": { "enum": ["same-instant", "same-date", "preserve-nonblank"] },

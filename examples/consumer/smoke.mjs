@@ -5,7 +5,7 @@ import { publish } from './node_modules/agentcontract/examples/quote/publisher.m
 import template from './node_modules/agentcontract/examples/consumer/contract.json' with { type: 'json' };
 import pkg from './node_modules/agentcontract/package.json' with { type: 'json' };
 
-assert.equal(pkg.version, '0.2.0-preview.1');
+assert.equal(pkg.version, '0.2.0-preview.2');
 const callers = [], ids = new Set();
 const left = await publish(callers);
 let right;
@@ -14,8 +14,14 @@ try {
   const baseline = left.url, candidate = right.url;
   const rule = { ...template, authorizedNetworks: [baseline, candidate] };
   const base = { sku: 'box-9', expiresAt: '2027-01-21', fee: '1499', currencyUnit: 'cent', currency: 'USD' };
+  base.display = 'Thu, Jan 21, 2027';
+  const label = { relation: 'weekday-date', field: 'expiresAt', textField: 'display' };
   left.set(base);
   for (const [name, change, exit] of [
+    ['weekday-normal', {}, 0],
+    ['weekday-equivalent', { display: 'Thursday, January 21, 2027' }, 0],
+    ['weekday-conflict', { display: 'Wed, Jan 21, 2027' }, 1],
+    ['weekday-unsupported', { display: 'next Thursday' }, 2],
     ['equivalent', { fee: '14.99', currencyUnit: 'dollar' }, 0],
     ['next-day', { expiresAt: '2027-01-22' }, 1],
     ['currency', { currency: 'CAD' }, 1],
@@ -23,7 +29,9 @@ try {
   ]) {
     const next = { ...base, ...change };
     right.set(next);
-    const report = await runContract(rule, {
+    const checkLabel = name.startsWith('weekday-');
+    const contract = checkLabel ? { ...rule, checks: [...rule.checks, label] } : rule;
+    const report = await runContract(contract, {
       baseline, candidate,
       onCaller(origin) {
         callers.push(origin);
@@ -49,16 +57,20 @@ try {
     }
     if (exit === 2) {
       assert.equal(report.error.stage, 'comparison');
-      assert.match(report.error.message, /unsupported currency/);
+      assert.match(report.error.message, checkLabel ? /candidate: Expected an English label/ : /unsupported currency/);
     } else {
-      const [date, price] = report.comparison.checks;
+      const [date, price, result] = report.comparison.checks;
+      if (checkLabel) {
+        assert.equal(result.expected.weekday, 'Thursday');
+        if (exit === 1) assert.equal(result.reason, 'WEEKDAY_MISMATCH');
+      }
       assert.equal(date.deltaDays, name === 'next-day' ? 1 : 0);
       if (name === 'currency') assert.equal(price.reason, 'CURRENCY_CHANGED');
       else assert.equal(price.deltaCents, '0');
     }
   }
-  assert.equal(ids.size, 8);
-  console.log('Verified 8 unique browser receipts.');
+  assert.equal(ids.size, 16);
+  console.log('Verified 16 unique browser receipts.');
 } finally {
   right?.close();
   left.close();
