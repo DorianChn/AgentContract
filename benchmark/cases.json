@@ -1,0 +1,20 @@
+{
+  "baseline": {
+    "sku": "box-9", "display": "Standard", "desk": "A",
+    "expiresAt": "2027-03-01T08:30:00+08:00", "fee": "1499", "currencyUnit": "cent"
+  },
+  "cases": [
+    ["unchanged", "PASS", {}, "Identical quote"],
+    ["offset", "PASS", {"expiresAt":"2027-03-01T00:30:00Z"}, "Same instant"],
+    ["units", "PASS", {"fee":"14.99","currencyUnit":"dollar"}, "Same amount"],
+    ["desk-moved", "PASS", {"desk":"B"}, "Any nonblank desk is allowed"],
+    ["later", "FAIL", {"expiresAt":"2027-03-01T08:30:00Z"}, "Eight hours late"],
+    ["price", "FAIL", {"currencyUnit":"dollar"}, "One hundred times the price"],
+    ["blank", "FAIL", {"desk":"  "}, "No usable location"],
+    ["missing", "FAIL", {"desk":null}, "No desk key, null here means delete"],
+    ["literal", "FAIL", {"display":"Economy"}, "Product tier must stay Standard"],
+    ["wrong-id", "ERROR", {"sku":"box-8"}, "Unrelated product"],
+    ["fraction", "ERROR", {"fee":"1499.5"}, "Fractional cent outside the contract"],
+    ["bad-date", "ERROR", {"expiresAt":"2027-02-30T08:30:00Z"}, "No such calendar date"]
+  ]
+}

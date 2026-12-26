@@ -1,0 +1,7 @@
+{
+  "name": "agentcontract-local-benchmark",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node run.mjs" },
+  "devDependencies": { "ajv": "8.17.1" }
+}
