@@ -1,5 +1,7 @@
 name: AgentContract SDK smoke
 
+# In a consumer repository, start this manually from the Actions tab.
+# Only the upstream preview branch runs automatically.
 on:
   workflow_dispatch:
   push:
@@ -32,7 +34,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git -C sdk rev-parse HEAD
+          echo "SDK $(git -C sdk rev-parse HEAD)"
+          echo "Synthetic self-test: expected PASS (0), FAIL (1) and ERROR (2) cases must all match."
           node --version
           npm --version
           mkdir consumer
@@ -43,3 +46,6 @@ jobs:
           npm install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.3.tgz
           node node_modules/agentcontract/setup.mjs
           node smoke.mjs
+          if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+            echo "SDK smoke on $RUNNER_OS passed all 13 synthetic cases (26 receipts). Expected violations and errors were asserted." >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -1,12 +1,37 @@
 # AgentContract SDK preview 0.2.0-preview.3
 
-**Local candidate.** The workflow pin becomes available to other repositories only after publication. Copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) into `.github/workflows/` on the default branch of a public test repository with Actions enabled. Select **Actions → AgentContract SDK smoke → Run workflow**. The workflow checks out only the pinned SDK (a6683c1), creates an empty consumer and uses standard Ubuntu and Windows runners. No custom secrets, API keys, npm publication or deployment. GitHub supplies the read-only checkout token. The first setup fetches the pinned browser runtime. Chrome comes from the runner image.
-
-Expect `equivalent 0`, `next-day 1`, `currency 1`, `unknown 2` plus four [weekday label checks](docs/sdk.md#weekday-labels) (0, 0, 1, 2) and five [written deadline checks](docs/sdk.md#written-deadlines) (0, 0, 1, 1, 2). Expect 26 distinct browser receipts. The smoke test asserts these outcomes, including expected failures. For a release gate forward the real exit code as in [check.mjs](examples/consumer/check.mjs). This exercise uses synthetic sites and does not test your own application. The hosted demo and main-branch CI below cover the earlier release. The CLI report format remains 0.1.0.
-
 **A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 
 AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks deadlines, prices and whether a published pickup location disappears. It saves the receipts and gives CI an exit code.
+
+## Five-minute SDK quickstart
+
+Use Git, Node 24.4+ (24.x), and Chrome or Chromium. No API key, account or npm install. This preview is local. Start in an empty folder and replace the quoted path with the checkout supplied for review. The public main branch does not contain this preview.
+
+```powershell
+git clone "<preview-checkout>" AgentContract
+cd AgentContract
+npm.cmd run setup
+npm.cmd run sdk:check
+```
+
+On Linux use `npm` instead of `npm.cmd`. Setup downloads a pinned runtime from GitHub and verifies it. If browser discovery fails, set `CHROME` to the executable. The example starts two synthetic shipping sites on loopback and reads each through Chrome. Open the printed `runs/quote-*` directory.
+
+| Expected line | What happened | Report |
+| --- | --- | --- |
+| `equivalent PASS 0` | Same instant and price, pickup desk still present | `equivalent.json` |
+| `drift FAIL 1` | Eight hours later, $1,484.01 more, blank desk | `drift.json` |
+| `wrong-id ERROR 2` | Different SKU, comparison refused | `wrong-id.json` |
+
+Inspect `reads.baseline.receipt` and `reads.candidate.receipt`, then `comparison.checks` or `error`. **The example exits 0 when all three outcomes match.** For a release gate, propagate the individual exit code as in [check.mjs](examples/consumer/check.mjs). Only use explicitly authorized, compatible read actions. [Share a redacted first-run report](docs/first-run-feedback.md).
+
+## Copy the SDK smoke workflow
+
+**Local review only until SDK commit `a6683c1070f797f4a2385c9f77e0a139ec743147` is published.** After publication, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
+
+Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts** across 13 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels) and [written deadlines](docs/sdk.md#written-deadlines). This tests the package against synthetic sites. It does not exercise your app. CLI reports remain at 0.1.0.
+
+## Hosted demo and earlier release
 
 [**Try the free demo**](https://agentcontract-judge-79059d8.pages.dev/) · [Run in your repo](#try-it-in-your-github-repo) · [Project CI](https://github.com/DorianChn/AgentContract/actions/workflows/agentcontract.yml) · [Sample results](docs/demo-results.json)
 
@@ -19,7 +44,7 @@ Run `npm run quote:check` to check [calendar dates, multi-argument reads and cur
 For larger batches, use the [bounded FIFO queue](docs/sdk.md#bounded-queue). Run `npm run queue:check` to exercise cancellation, overload and browser cleanup on loopback.
 Run `npm run soak` for six loopback jobs or use the [endurance and process measurement guide](docs/soak.md) for longer runs.
 
-## Five-minute local check
+## Main branch local check (time and price)
 
 No API key or `npm install` needed. Start in an empty directory with Git, Node 24.4+ (24.x) and Chrome or Chromium installed. In Windows PowerShell, use `npm.cmd` in place of `npm`.
 
@@ -35,6 +60,8 @@ Expect two `AgentContract PASS` lines and exit **0**. Open the folder printed af
 Setup fetches the pinned upstream repository into `.local/reference`. If browser discovery fails, set `CHROME` to the browser executable. The gate and `ci:verify` request two loopback ports per comparison and hold them through the browser reads. Concurrent runs can share a checkout. Each report records the actual caller and publisher URLs. Other commands still use fixed ports (8080 and 43170–43175 across the full suite).
 
 ## Try it in your GitHub repo
+
+Use this earlier workflow for a time and price gate. For the preview use the [SDK smoke workflow](#copy-the-sdk-smoke-workflow).
 
 1. In a public test repo where you have write access and Actions is enabled, copy [this workflow](docs/agentcontract.yml) to `.github/workflows/agentcontract-trial.yml`. Commit it to the [default branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 2. Choose **Actions → AgentContract trial → Run workflow**. Leave `equivalent` selected and run it. Open **contracts → Gate the selected candidate** to see both verdicts.
