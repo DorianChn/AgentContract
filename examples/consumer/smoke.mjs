@@ -1,9 +1,11 @@
 // Copy to an empty consumer directory after installing the preview tarball.
 import assert from 'node:assert/strict';
 import { runContract } from 'agentcontract';
-import { publish } from './node_modules/agentcontract/examples/quote/publisher.mjs';
-import template from './node_modules/agentcontract/examples/consumer/contract.json' with { type: 'json' };
-import pkg from './node_modules/agentcontract/package.json' with { type: 'json' };
+const moduleURL = name => new URL(name, import.meta.resolve('agentcontract'));
+const { publish } = await import(moduleURL('./examples/quote/publisher.mjs'));
+const data = async name => (await import(moduleURL(name), { with: { type: 'json' } })).default;
+const template = await data('./examples/consumer/contract.json');
+const pkg = await data('./package.json');
 
 assert.equal(pkg.version, '0.2.0-preview.4');
 const callers = [], ids = new Set();
