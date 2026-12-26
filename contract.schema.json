@@ -29,6 +29,21 @@
       "items": {
         "oneOf": [
           {
+            "type": "object", "additionalProperties": false,
+            "required": ["relation", "field", "signatureField", "publicKey", "mode"],
+            "properties": {
+              "relation": { "const": "signed-receipt" },
+              "field": { "$ref": "#/definitions/field" },
+              "signatureField": { "$ref": "#/definitions/field" },
+              "publicKey": { "type": "string", "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$" },
+              "mode": { "enum": ["history", "current"] },
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            },
+            "if": { "properties": { "mode": { "const": "history" } } },
+            "then": { "required": ["sha256"] },
+            "else": { "not": { "required": ["sha256"] } }
+          },
+          {
             "type": "object", "additionalProperties": false, "required": ["relation", "field", "textField"],
             "properties": {
               "relation": { "enum": ["weekday-date", "same-deadline"] },

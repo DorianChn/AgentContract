@@ -178,3 +178,15 @@ export async function checkReleases(jobs) {
 ## Local package
 
 From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.3.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
+
+## Signed receipt compatibility
+
+Run `npm run signed:check` after setup (keep loopback port 43174 free). The eight CLI comparisons use two local publishers, Chrome and [fixed public fixtures](../examples/quote/signed.json). The example tests the application's signed data inside the action result. It does not authenticate the browser transport receipt or invoke a site's own verifier.
+
+Copy the fixture's `history` object into a v1 contract's `checks`. Set `field` and `signatureField` to two distinct top-level result fields. Both must contain canonical unpadded base64url strings. The first decodes to 1–65536 original bytes, the second to a 64-byte detached signature. Pin the trusted 32-byte Ed25519 public key (base64url JWK x) in `publicKey` independently of the responses. Never supply a private key. Node [verify](https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptoverifyalgorithm-data-key-signature-callback) checks plain [Ed25519](https://www.rfc-editor.org/rfc/rfc8032) over those exact bytes without any JSON or text normalization.
+
+- `mode: "history"` requires `sha256`, the lowercase hex SHA-256 of the archived body bytes from before release. Keep this pin under review. Both signatures must verify, both bodies must match the pin and the candidate signature must equal the baseline signature.
+- `mode: "current"` forbids the digest pin. Both signatures must verify, but content may change. For an old receipt and a new one in the same response, use separate field pairs and both checks. Current mode alone cannot prove history, freshness, identity binding or replay resistance.
+- An invalid candidate signature yields FAIL 1 (`SIGNATURE_INVALID`). A verified rewrite of history yields FAIL 1 (`HISTORY_CHANGED`). Inspect both digests even if verification failed. A missing or malformed field, invalid baseline, pin mismatch on the baseline or unsupported configuration yields ERROR 2. The test harness expects these outcomes and exits 0 when all match.
+
+This is a project-specific data mapping. It does not implement JWS, DSSE, certificate validation, key rotation or any particular issuer's receipt format. The fixtures contain only synthetic messages, signatures, a public key and a digest. Reports include the original action responses. Use non-sensitive fixtures and keep reports private.

@@ -1,4 +1,8 @@
+type SignedCheck = { relation: 'signed-receipt', field: string, signatureField: string, publicKey: string } &
+  ({ mode: 'history', sha256: string } | { mode: 'current', sha256?: never });
+type Verification = { sha256: string, valid: boolean };
 export type Check =
+  | SignedCheck
   | { relation: 'weekday-date' | 'same-deadline', field: string, textField: string }
   | { relation: 'same-instant' | 'same-date' | 'preserve-nonblank', field: string }
   | { relation: 'same-price', amountField: string, unitField: string, currencyField?: string };
@@ -15,6 +19,7 @@ export interface Contract {
 export type Verdict = 'PASS' | 'FAIL';
 type Money = { amount: string | number, unit: 'cent' | 'dollar', currency?: string };
 export type CheckResult = { verdict: Verdict } & (
+  | (SignedCheck & { expected: Verification, actual: Verification, reason?: 'SIGNATURE_INVALID' | 'HISTORY_CHANGED' })
   | { relation: 'same-deadline', field: string, textField: string,
       expected: { date: string, text: string, statedDate: string },
       actual: { date: string, text: string, statedDate: string | null },

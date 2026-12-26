@@ -25,6 +25,8 @@ On Linux use `npm` instead of `npm.cmd`. Setup downloads a pinned runtime from G
 
 Inspect `reads.baseline.receipt` and `reads.candidate.receipt`, then `comparison.checks` or `error`. **The example exits 0 when all three outcomes match.** For a release gate, propagate the individual exit code as in [check.mjs](examples/consumer/check.mjs). Only use explicitly authorized, compatible read actions. [Share a redacted first-run report](docs/first-run-feedback.md).
 
+Optional after setup: run `npm run signed:check` for [signed receipt compatibility](docs/sdk.md#signed-receipt-compatibility) in the local checkout. The pinned CI sample below predates this check.
+
 ## Copy the SDK smoke workflow
 
 **Local review only until SDK commit `a6683c1070f797f4a2385c9f77e0a139ec743147` is published.** After publication, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.

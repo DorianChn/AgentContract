@@ -8,7 +8,7 @@ export function registerActions(registry) {
     inputSchema: { type: 'object', properties: { sku: string, count: { type: 'integer' }, insured: { type: 'boolean' } }, required: ['sku'], additionalProperties: false },
     outputSchema: {
       type: 'object', additionalProperties: false,
-      properties: { sku: string, expiresAt: string, fee: string, currencyUnit: string, desk: string, display: string, currency: string, count: { type: 'integer' }, insured: { type: 'boolean' } },
+      properties: { sku: string, expiresAt: string, fee: string, currencyUnit: string, desk: string, body: string, signature: string, display: string, currency: string, count: { type: 'integer' }, insured: { type: 'boolean' } },
       required: ['sku', 'expiresAt', 'fee', 'currencyUnit']
     },
     async execute({ sku, count, insured }) {

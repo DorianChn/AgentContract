@@ -1,0 +1,22 @@
+{
+  "history": {
+    "relation": "signed-receipt",
+    "field": "body",
+    "signatureField": "signature",
+    "publicKey": "feeoivD8-rr6uUOEw4S1pn1kux7wm5F0WQwPqEnIoWo",
+    "mode": "history",
+    "sha256": "ed5dec0d6af890d57537e48ab6e199053d2ae672787f7bf00d58c51e401619ac"
+  },
+  "old": {
+    "body": "Ym94LTk6IENvbGxlY3QgYXQgZGVzayBBLg",
+    "signature": "Y5D9rnYTf_fUXKj6FCtSGFkdHE2bsVQKnJ6x9M4HNo1EhAVJotbh_EckW4otBtkAIi_wKoTpSUQS0BX4CeXbAg"
+  },
+  "reworded": {
+    "body": "Ym94LTk6IFBpY2sgdXAgYXQgZGVzayBBLg",
+    "signature": "et7JMDCTYTPtc_IYjNJ4kZVYEGEzupGp6S2q7DOIjxHnqpBd7b4ZS4SzhOt47jILRJPPTP5YPTOAWDcJpEyvCQ"
+  },
+  "fresh": {
+    "body": "Ym94LTk6IENvbGxlY3QgYXQgZGVzayBCLg",
+    "signature": "3Sxxd0vEQurzRSfgiTpYyW8ScOSfmem8xS_VgzG-TjpMD3N6zhDVgnFgqfop1xmfKC1D0xwgmiVxZaEoGqehDw"
+  }
+}
