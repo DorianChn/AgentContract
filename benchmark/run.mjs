@@ -20,7 +20,11 @@ const validate = new Ajv({ strict: true }).compile(schema);
 const schemaSetupMs = performance.now() - start;
 assert.ok(validate(suite.baseline));
 const fields = schema.required;
-const median = values => [...values].sort((a,b) => a-b)[Math.floor(values.length / 2)];
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
 const batches = 5, iterations = 100;
 function measure(fn, verdict) {
   for (let i = 0; i < 20; i++) assert.equal(fn(), verdict);
