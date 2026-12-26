@@ -29,6 +29,13 @@
       "items": {
         "oneOf": [
           {
+            "type": "object", "additionalProperties": false, "required": ["relation", "expected"],
+            "properties": {
+              "relation": { "const": "bridge-permissions-policy" },
+              "expected": { "type": "string", "maxLength": 1024, "pattern": "^[!-~]([ -~]*[!-~])?$" }
+            }
+          },
+          {
             "type": "object", "additionalProperties": false,
             "required": ["relation", "field", "signatureField", "publicKey", "mode"],
             "properties": {

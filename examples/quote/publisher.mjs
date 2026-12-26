@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { serve, json } from '../../lib/files.mjs';
 
 // Only the example publishers need the repository's test server and pinned bridge.
-export async function publish(callers) {
+export async function publish(callers, bridgePolicy) {
   const files = new Map([
     ['/agent-manifest.json', json({
       brand: 'Parcel', networks: [{ name: 'quotes', front_man: 'quote_reader',
@@ -25,7 +25,7 @@ export async function publish(callers) {
   ]);
   let reads = 0;
   const close = await serve('http://127.0.0.1:0', files, {
-    callers, onFile(path) { if (path === '/quote.json') reads++; }
+    callers, bridgePolicy, onFile(path) { if (path === '/quote.json') reads++; }
   });
   return { close, refresh: () => files.set('/origins.js', 'export const callers = ' + JSON.stringify(callers) + ';'), url: close.origin + '/quotes', count: () => reads, set: row => files.set('/quote.json', json(row)) };
 }

@@ -114,7 +114,7 @@ try {
   }
   stage = 'comparison';
   report.comparison = v1
-    ? compareV1(rule, report.reads.baseline.receipt.result, report.reads.candidate.receipt.result)
+    ? compareV1(rule, report.reads.baseline.receipt.result, report.reads.candidate.receipt.result, report.reads)
     : evaluate(rule, report.reads.baseline, report.reads.candidate);
   report.status = report.comparison.verdict;
   report.exit = report.status === 'PASS' ? 0 : 1;
@@ -147,9 +147,10 @@ if (report.error) {
   if (report.error.cleanup) line('cleanup error — ' + report.error.cleanup);
 } else {
   for (const result of report.comparison.checks ?? [report.comparison]) {
-    if (result.relation) line(result.relation + ' ' + (result.field ?? result.amountField) + ' ' + result.verdict);
+    if (result.relation) line(result.relation + ' ' + (result.field ?? result.amountField ?? 'Permissions-Policy') + ' ' + result.verdict);
     line('Expected ' + JSON.stringify(result.expected) + '  →  received ' + JSON.stringify(result.actual));
     if (result.relation === 'preserve-nonblank' || (!result.relation && result.field === 'pickupLocation')) line('Baseline ' + result.field + ' ' + JSON.stringify(result.baseline));
+    else if (result.relation === 'bridge-permissions-policy') line(result.reason ?? 'Policy matched');
     else if (result.relation === 'signed-receipt') line(result.reason ?? 'Verified ' + result.mode);
     else if (result.relation === 'weekday-date' || result.relation === 'same-deadline') line(result.textField + ': ' + (result.reason ?? 'consistent'));
     else if (result.reason === 'CURRENCY_CHANGED') line('Currency changed. No FX conversion.');

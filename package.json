@@ -1,6 +1,6 @@
 {
   "name": "agentcontract",
-  "version": "0.2.0-preview.3",
+  "version": "0.2.0-preview.4",
   "private": true,
   "license": "MIT",
   "files": [
@@ -23,6 +23,7 @@
     "queue:check": "node tests/queue.integration.mjs",
     "parallel:check": "node tests/parallel.integration.mjs",
     "quote:check": "node tests/quote.integration.mjs",
+    "compat:check": "node examples/consumer/compat.mjs",
     "signed:check": "node tests/signed.integration.mjs",
     "sdk:check": "node examples/quote/run.mjs",
     "setup": "node setup.mjs",

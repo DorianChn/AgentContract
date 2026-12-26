@@ -1,7 +1,10 @@
 type SignedCheck = { relation: 'signed-receipt', field: string, signatureField: string, publicKey: string } &
   ({ mode: 'history', sha256: string } | { mode: 'current', sha256?: never });
 type Verification = { sha256: string, valid: boolean };
+type PolicyCheck = { relation: 'bridge-permissions-policy', expected: string };
+type PolicyReading = { state: 'visible', value: string } | { state: 'missing' };
 export type Check =
+  | PolicyCheck
   | SignedCheck
   | { relation: 'weekday-date' | 'same-deadline', field: string, textField: string }
   | { relation: 'same-instant' | 'same-date' | 'preserve-nonblank', field: string }
@@ -19,6 +22,7 @@ export interface Contract {
 export type Verdict = 'PASS' | 'FAIL';
 type Money = { amount: string | number, unit: 'cent' | 'dollar', currency?: string };
 export type CheckResult = { verdict: Verdict } & (
+  | (PolicyCheck & { actual: PolicyReading, reason?: 'POLICY_MISSING' | 'POLICY_CHANGED' })
   | (SignedCheck & { expected: Verification, actual: Verification, reason?: 'SIGNATURE_INVALID' | 'HISTORY_CHANGED' })
   | { relation: 'same-deadline', field: string, textField: string,
       expected: { date: string, text: string, statedDate: string },
@@ -39,6 +43,7 @@ export type CheckResult = { verdict: Verdict } & (
 );
 export interface Comparison { verdict: Verdict, checks: CheckResult[] }
 export interface Read {
+  bridgePolicy?: PolicyReading | { state: 'unknown' | 'unreadable', status?: number };
   effect: 'read';
   receipt: { action: string, requestId: string, status: 'succeeded', result: Record<string, unknown> };
 }

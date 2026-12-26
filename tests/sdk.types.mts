@@ -13,6 +13,7 @@ export async function consume(input: unknown, baseline: string, candidate: strin
   if (report.exit === 2) return report.error.message;
   const { checks } = compareResults(rule, report.reads.baseline.receipt.result, report.reads.candidate.receipt.result);
   return checks.map(check => {
+    if (check.relation === 'bridge-permissions-policy') return check.actual.state;
     if (check.relation === 'signed-receipt') return check.reason ?? check.actual.valid;
     if (check.relation === 'same-price') return check.reason === 'CURRENCY_CHANGED' ? check.reason : BigInt(check.deltaCents);
     if (check.relation === 'same-deadline') return check.reason ?? check.expected.statedDate;

@@ -5,7 +5,7 @@ import { publish } from './node_modules/agentcontract/examples/quote/publisher.m
 import template from './node_modules/agentcontract/examples/consumer/contract.json' with { type: 'json' };
 import pkg from './node_modules/agentcontract/package.json' with { type: 'json' };
 
-assert.equal(pkg.version, '0.2.0-preview.3');
+assert.equal(pkg.version, '0.2.0-preview.4');
 const callers = [], ids = new Set();
 const left = await publish(callers);
 let right;

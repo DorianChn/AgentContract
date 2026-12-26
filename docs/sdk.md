@@ -177,7 +177,7 @@ export async function checkReleases(jobs) {
 
 ## Local package
 
-From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.3.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
+From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.4.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
 
 ## Signed receipt compatibility
 
@@ -190,3 +190,23 @@ Copy the fixture's `history` object into a v1 contract's `checks`. Set `field` a
 - An invalid candidate signature yields FAIL 1 (`SIGNATURE_INVALID`). A verified rewrite of history yields FAIL 1 (`HISTORY_CHANGED`). Inspect both digests even if verification failed. A missing or malformed field, invalid baseline, pin mismatch on the baseline or unsupported configuration yields ERROR 2. The test harness expects these outcomes and exits 0 when all match.
 
 This is a project-specific data mapping. It does not implement JWS, DSSE, certificate validation, key rotation or any particular issuer's receipt format. The fixtures contain only synthetic messages, signatures, a public key and a digest. Reports include the original action responses. Use non-sensitive fixtures and keep reports private.
+
+## Bridge Permissions-Policy
+
+After setup run `npm run compat:check`. The example combines signed data and a browser-only check. To add the check, copy a stable, reviewed value from your own deployment configuration into the contract:
+
+```json
+{ "relation": "bridge-permissions-policy", "expected": "camera=(), microphone=()" }
+```
+
+Enable only on authorized networks where the read action uses exactly the same publisher origin's `/bridge/action-bridge.html`. After a successful action, the browser makes one additional GET to that fixed bridge per release. Credentials, referrer, redirects and cache reuse are disabled. The policy is observed on this separate fetch, not captured from the iframe navigation. There is no arbitrary URL or header option.
+
+The publisher must allow the specific caller origin via CORS. To make absence distinguishable from filtering, return this exposure list even when the policy itself is absent:
+
+```http
+Access-Control-Expose-Headers: Permissions-Policy, Access-Control-Expose-Headers
+```
+
+Look at `reads.baseline.bridgePolicy` and `reads.candidate.bridgePolicy`. A readable baseline must match the expected string. Comparison uses the exact browser-visible value after Fetch header processing. A changed value or confirmed absence on the candidate is FAIL 1. Unknown exposure, denied reads, non-200 responses and an unusable baseline are ERROR 2. A visible matching value is PASS 0. Offline `compareResults` cannot establish browser evidence and rejects this check.
+
+This compares a declared literal. It does not read your configuration file, parse policy semantics, evaluate browser enforcement, inspect other pages or assess overall security. See [Fetch response filtering](https://fetch.spec.whatwg.org/#concept-filtered-response-cors) and [Permissions-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy).
