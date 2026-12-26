@@ -71,7 +71,7 @@ The [Draft 7 schema](../contract.schema.json) supports editor validation. Runtim
 
 ## Calendar dates, request parameters and currency
 
-Run `npm run quote:check` in a checkout with port 43174 free. Sixteen browser comparisons use synthetic shipping data on two loopback publishers. The [standalone consumer](../examples/consumer/check.mjs) imports only the installed package. Copy it and [contract.json](../examples/consumer/contract.json) into a separate project, install the local tarball as described below, configure the two approved network URLs and run `node check.mjs`. The two publishers must be running and allow the registered caller. The example prints the report and forwards exit 0, 1 or 2.
+Run `npm run quote:check` in a checkout with port 43174 free. Twenty-five browser comparisons use synthetic shipping data on two loopback publishers. The [standalone consumer](../examples/consumer/check.mjs) imports only the installed package. Copy it and [contract.json](../examples/consumer/contract.json) into a separate project, install the local tarball as described below, configure the two approved network URLs and run `node check.mjs`. The two publishers must be running and allow the registered caller. The example prints the report and forwards exit 0, 1 or 2.
 
 - Use `same-date` for exact Gregorian YYYY-MM-DD values. Invalid dates, timestamps and mixed formats are errors. The signed `deltaDays` counts calendar boundaries, independent of the host time zone. Use `same-instant` for timestamp equivalence. Neither rule extracts dates or weekdays from prose.
 - Without `idField`, keep the original single nonblank string argument. With `idField`, name the nonblank string identifier echoed in both results. Supply 1–16 named arguments including that ID. Additional values may be strings, booleans or safe integers. No arrays or nested objects. Keys are serialized in ASCII order. The CLI digest still covers the original input bytes. Only the ID must be echoed. Review both raw receipts when checking other inputs.
@@ -93,6 +93,27 @@ Add this optional check to a v1 contract. Keep `same-date` to also detect an int
 Each release must supply a Gregorian YYYY-MM-DD field and one complete English label such as `Thu, Jan 21, 2027` or `Thursday, January 21, 2027`. Use full names or their first three letters, case-insensitive, a one- or two-digit day, a four-digit year and the punctuation and single spaces shown. Both fields must be distinct from each other and the ID. Local time zones do not affect the result.
 
 A valid candidate label naming another day returns DATE_MISMATCH first. For the same day, a contradictory weekday returns WEEKDAY_MISMATCH. Both are violations (1). A contradictory baseline, missing or malformed label, impossible date or unsupported grammar gives a comparison error (2, queue COMPARISON_ERROR). Prose, multiple dates, localized names and relative deadlines are outside this grammar. A missing field rejected earlier by the publisher can instead cause a read error (2).
+
+## Written deadlines
+
+Use this v1 check when one date field and one English label express the same release deadline.
+
+```json
+{ "relation": "same-deadline", "field": "expiresAt", "textField": "display" }
+```
+
+Both fields are required. The ISO date is a Gregorian calendar day. The label must match one complete form below, case-insensitive with single spaces. No clock, locale or model is consulted.
+
+| Label | Interpretation |
+| --- | --- |
+| By the end of January | Last day of that month in the same response's ISO year |
+| By the end of January 2027 | Last day of the named month and year |
+| By 2027-01-31 | Exact calendar day |
+| No deadline | Explicit removal, allowed only as evidence of a candidate violation |
+
+Use full English month names. The baseline must state an actual deadline matching its field. A candidate saying No deadline gives DEADLINE_REMOVED. A different stated day from its field gives DEADLINE_CONFLICT. A consistent date change from the baseline gives DEADLINE_CHANGED. These return 1 in that order of precedence. The report includes raw text, field date and normalized statedDate (null on explicit removal).
+
+Missing fields, blank text, timestamps, impossible dates, a contradictory baseline, ranges, qualifiers and arbitrary prose return 2. A publisher can reject malformed data before comparison. A day-level match makes no assertion about cut-off times, time zones or legal interpretation. Keep the legacy rules for other field types.
 
 ## Concurrent runs and cancellation
 
@@ -156,4 +177,4 @@ export async function checkReleases(jobs) {
 
 ## Local package
 
-From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.2.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
+From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.3.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.

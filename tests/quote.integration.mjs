@@ -25,8 +25,19 @@ try {
   base.display = 'Thu, Jan 21, 2027';
   const wrong = { ...base, display: 'Wed, Jan 21, 2027' };
   const { currency, ...missing } = base;
-  left.set(base);
+  const monthEnd = { ...base, expiresAt: '2027-01-31', display: 'By the end of January' };
+  const deadline = { ...contract, checks: [{ relation: 'same-deadline', field: 'expiresAt', textField: 'display' }] };
+  const legacy = { ...contract, checks: [date, { relation: 'preserve-nonblank', field: 'display' }] };
   const cases = [
+    ['deadline-control', legacy, { ...monthEnd, display: 'No deadline' }, 0, monthEnd],
+    ['deadline-normal', deadline, monthEnd, 0, monthEnd],
+    ['deadline-equivalent', deadline, { ...monthEnd, display: 'By 2027-01-31' }, 0, monthEnd],
+    ['deadline-removed', deadline, { ...monthEnd, display: 'No deadline' }, 1, monthEnd, 'DEADLINE_REMOVED'],
+    ['deadline-conflict', deadline, { ...monthEnd, display: 'By 2027-01-30' }, 1, monthEnd, 'DEADLINE_CONFLICT'],
+    ['deadline-changed', deadline, { ...monthEnd, expiresAt: '2028-01-31' }, 1, monthEnd, 'DEADLINE_CHANGED'],
+    ['deadline-ambiguous', deadline, { ...monthEnd, display: 'around January' }, 2, monthEnd],
+    ['deadline-invalid', deadline, { ...monthEnd, display: 'By 2027-02-29' }, 2, monthEnd],
+    ['deadline-baseline', deadline, monthEnd, 2, { ...monthEnd, display: 'No deadline' }],
     ['weekday-control', contract, wrong, 0],
     ['weekday-normal', weekday, base, 0],
     ['weekday-equivalent', weekday, { ...base, display: 'Thursday, January 21, 2027' }, 0],
@@ -44,7 +55,8 @@ try {
     ['missing', contract, missing, 2],
     ['unknown', contract, { ...base, currency: 'ZZZ' }, 2]
   ];
-  for (const [name, rule, data] of cases) {
+  for (const [name, rule, data, , original = base] of cases) {
+    left.set(original);
     right.set(data);
     const child = spawn(process.execPath, ['cli.mjs', '--contract', '-', '--baseline', left.url,
       '--candidate', right.url, '--json', '-']);
@@ -54,17 +66,21 @@ try {
     writeFileSync(out + '/' + name + '.json', json({ exit, report, stderr }));
     console.log(name, exit, report.status, report.error?.message ?? '');
   }
-  for (const [name, rule, data, expected] of cases) {
+  for (const [name, rule, data, expected, original = base, reason] of cases) {
     const { exit, report, stderr } = JSON.parse(readFileSync(out + '/' + name + '.json'));
     assert.equal(exit, expected, name);
     assert.equal(report.exit, exit);
     assert.doesNotMatch(stderr, /undefined/);
-    for (const [side, row] of [['baseline', base], ['candidate', data]]) {
+    for (const [side, row] of [['baseline', original], ['candidate', data]]) {
       const read = report.reads[side];
       assert.ok(read.receipt.requestId);
       assert.deepEqual(read.receipt.result, { ...row, ...rule.args });
       assert.deepEqual(read.args, rule.args);
       assert.deepEqual(Object.keys(read.args), Object.keys(rule.args).sort());
+    }
+    if (reason) {
+      assert.equal(report.comparison.checks[0].reason, reason);
+      assert.ok(stderr.includes(reason));
     }
     if (rule === weekday && exit !== 2) {
       const [unchanged, label] = report.comparison.checks;

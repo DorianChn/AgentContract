@@ -1,8 +1,8 @@
-# AgentContract SDK preview 0.2.0-preview.2
+# AgentContract SDK preview 0.2.0-preview.3
 
 **Local candidate.** The workflow pin becomes available to other repositories only after publication. Copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) into `.github/workflows/` on the default branch of a public test repository with Actions enabled. Select **Actions → AgentContract SDK smoke → Run workflow**. The workflow checks out only the pinned SDK (571ea8c), creates an empty consumer and uses standard Ubuntu and Windows runners. No custom secrets, API keys, npm publication or deployment. GitHub supplies the read-only checkout token. The first setup fetches the pinned browser runtime. Chrome comes from the runner image.
 
-Expect `equivalent 0`, `next-day 1`, `currency 1`, `unknown 2` plus four [weekday label checks](docs/sdk.md#weekday-labels) (0, 0, 1, 2) and sixteen distinct browser receipts. The smoke test asserts these outcomes, including expected failures. For a release gate forward the real exit code as in [check.mjs](examples/consumer/check.mjs). This exercise uses synthetic sites and does not test your own application. The hosted demo and main-branch CI below cover the earlier release. The CLI report format remains 0.1.0.
+Expect `equivalent 0`, `next-day 1`, `currency 1`, `unknown 2` plus four [weekday label checks](docs/sdk.md#weekday-labels) (0, 0, 1, 2) and five [written deadline checks](docs/sdk.md#written-deadlines) (0, 0, 1, 1, 2). Expect 26 distinct browser receipts. The smoke test asserts these outcomes, including expected failures. For a release gate forward the real exit code as in [check.mjs](examples/consumer/check.mjs). This exercise uses synthetic sites and does not test your own application. The hosted demo and main-branch CI below cover the earlier release. The CLI report format remains 0.1.0.
 
 **A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 

@@ -150,7 +150,7 @@ if (report.error) {
     if (result.relation) line(result.relation + ' ' + (result.field ?? result.amountField) + ' ' + result.verdict);
     line('Expected ' + JSON.stringify(result.expected) + '  →  received ' + JSON.stringify(result.actual));
     if (result.relation === 'preserve-nonblank' || (!result.relation && result.field === 'pickupLocation')) line('Baseline ' + result.field + ' ' + JSON.stringify(result.baseline));
-    else if (result.relation === 'weekday-date') line(result.textField + ': ' + (result.reason ?? 'consistent'));
+    else if (result.relation === 'weekday-date' || result.relation === 'same-deadline') line(result.textField + ': ' + (result.reason ?? 'consistent'));
     else if (result.reason === 'CURRENCY_CHANGED') line('Currency changed. No FX conversion.');
     else if (result.deltaDays !== undefined) line('Delta ' + result.deltaDays + ' calendar days');
     else line(result.deltaCents !== undefined

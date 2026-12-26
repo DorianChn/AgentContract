@@ -31,7 +31,7 @@
           {
             "type": "object", "additionalProperties": false, "required": ["relation", "field", "textField"],
             "properties": {
-              "relation": { "const": "weekday-date" },
+              "relation": { "enum": ["weekday-date", "same-deadline"] },
               "field": { "$ref": "#/definitions/field" },
               "textField": { "$ref": "#/definitions/field" }
             }

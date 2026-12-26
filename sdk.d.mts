@@ -1,5 +1,5 @@
 export type Check =
-  | { relation: 'weekday-date', field: string, textField: string }
+  | { relation: 'weekday-date' | 'same-deadline', field: string, textField: string }
   | { relation: 'same-instant' | 'same-date' | 'preserve-nonblank', field: string }
   | { relation: 'same-price', amountField: string, unitField: string, currencyField?: string };
 
@@ -15,6 +15,10 @@ export interface Contract {
 export type Verdict = 'PASS' | 'FAIL';
 type Money = { amount: string | number, unit: 'cent' | 'dollar', currency?: string };
 export type CheckResult = { verdict: Verdict } & (
+  | { relation: 'same-deadline', field: string, textField: string,
+      expected: { date: string, text: string, statedDate: string },
+      actual: { date: string, text: string, statedDate: string | null },
+      reason?: 'DEADLINE_REMOVED' | 'DEADLINE_CONFLICT' | 'DEADLINE_CHANGED' }
   | { relation: 'same-instant', field: string, expected: string, actual: string,
       expectedUTC: string, actualUTC: string, deltaHours: number, deltaMs: number }
   | { relation: 'weekday-date', field: string, textField: string,
