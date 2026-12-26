@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "action": "get_quote",
+  "idField": "sku",
+  "args": { "sku": "box-9", "insured": false, "count": 2 },
+  "authorizedNetworks": ["http://127.0.0.1:43175/quotes", "http://127.0.0.1:43176/quotes"],
+  "checks": [
+    { "relation": "same-date", "field": "expiresAt" },
+    { "relation": "same-price", "amountField": "fee", "unitField": "currencyUnit", "currencyField": "currency" }
+  ]
+}

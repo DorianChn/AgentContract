@@ -1,4 +1,4 @@
-# AgentContract v0.1
+# AgentContract SDK preview 0.2.0-preview.1
 
 **A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 
@@ -7,6 +7,13 @@ AgentContract runs the same read against two Open Agentic Web releases in Chrome
 [**Try the free demo**](https://agentcontract-judge-79059d8.pages.dev/) · [Run in your repo](#try-it-in-your-github-repo) · [Project CI](https://github.com/DorianChn/AgentContract/actions/workflows/agentcontract.yml) · [Sample results](docs/demo-results.json)
 
 Choose **Run equivalent rewrite** for two passes, then **Run real regression** for **+8 h** and **+$1,484.01**. The opening example is recorded. Wait for **Live browser run** and a verdict, then select **Save JSON** under **Run evidence**. No sign-in or API key needed.
+
+**Bring your own read action** · After setup, run `npm run sdk:check` for two local shipping sites, one `get_quote` call per release and three checks on the same receipts. See the [Node and TypeScript SDK](docs/sdk.md) and [v1 JSON Schema](contract.schema.json).
+
+Run `npm run quote:check` to check [calendar dates, multi-argument reads and currency changes](docs/sdk.md#calendar-dates-request-parameters-and-currency) in Chrome.
+
+For larger batches, use the [bounded FIFO queue](docs/sdk.md#bounded-queue). Run `npm run queue:check` to exercise cancellation, overload and browser cleanup on loopback.
+Run `npm run soak` for six loopback jobs or use the [endurance and process measurement guide](docs/soak.md) for longer runs.
 
 ## Five-minute local check
 
@@ -78,9 +85,9 @@ With `--json -`, stdout contains JSON and stderr carries the human-readable summ
 
 ### Check your own staging releases
 
-**Remove `--fixture` for your own URLs.** The CLI uses the fixed caller origin `http://127.0.0.1:43174` registered by your site. If that port is busy, it returns exit 2. To exercise this path locally, start `npm run store` on port 43173, run the example above without `--fixture` in another terminal and stop the store with Ctrl+C.
+**Remove `--fixture` for your own URLs.** The CLI defaults to the caller origin `http://127.0.0.1:43174` registered by your site. If that port is busy, it returns exit 2. For parallel runs, [register a temporary caller or select a different approved port](docs/sdk.md#concurrent-runs-and-cancellation). To exercise this path locally, start `npm run store` on port 43173, run the example above without `--fixture` in another terminal and stop the store with Ctrl+C.
 
-Version 0.1 supports the Open Agentic Web browser bridge with `get_deadline(eventId)`, `get_price(productId)` or `get_pickup(orderId)`. A plain JSON endpoint or an arbitrary action is outside its scope.
+Unversioned contracts support the Open Agentic Web browser bridge with `get_deadline(eventId)`, `get_price(productId)` or `get_pickup(orderId)`. For other approved `get_*` bridge actions, use [contract v1](docs/sdk.md). A plain JSON endpoint alone is insufficient.
 
 1. Edit a copy of the [deadline](contracts/deadline.json), [price](contracts/price.json) or [pickup](contracts/pickup.json) contract. Specify the item ID and the exact baseline and candidate URLs in `authorizedNetworks`. Use only trusted read-only networks you own or have explicit permission to test.
 2. Use canonical HTTPS network URLs or loopback HTTP, ending in the network name. Allow the CLI caller `http://127.0.0.1:43174` in your staging site's CORS, frame policy and bridge caller list. Only the hosted demo caller can invoke the fixture actions. The static build exposes the network descriptions, manifests and links for cross-origin discovery.

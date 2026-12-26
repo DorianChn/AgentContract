@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "action": "get_quote",
+  "args": { "sku": "box-9" },
+  "authorizedNetworks": ["http://127.0.0.1:43175/quotes", "http://127.0.0.1:43176/quotes"],
+  "checks": [
+    { "relation": "same-instant", "field": "expiresAt" },
+    { "relation": "same-price", "amountField": "fee", "unitField": "currencyUnit" },
+    { "relation": "preserve-nonblank", "field": "desk" }
+  ]
+}

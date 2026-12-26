@@ -1,0 +1,73 @@
+export type Check =
+  | { relation: 'same-instant' | 'same-date' | 'preserve-nonblank', field: string }
+  | { relation: 'same-price', amountField: string, unitField: string, currencyField?: string };
+
+export interface Contract {
+  version: 1;
+  action: `get_${string}`;
+  idField?: string;
+  args: Record<string, string | number | boolean>;
+  authorizedNetworks: readonly string[];
+  checks: readonly Check[];
+}
+
+export type Verdict = 'PASS' | 'FAIL';
+type Money = { amount: string | number, unit: 'cent' | 'dollar', currency?: string };
+export type CheckResult = { verdict: Verdict } & (
+  | { relation: 'same-instant', field: string, expected: string, actual: string,
+      expectedUTC: string, actualUTC: string, deltaHours: number, deltaMs: number }
+  | { relation: 'same-date', field: string, expected: string, actual: string, deltaDays: number }
+  | ({ relation: 'same-price', amountField: string, unitField: string, currencyField?: string,
+       expected: Money, actual: Money, expectedCents: string, actualCents: string } &
+     ({ deltaCents: string, reason?: never } |
+      { verdict: 'FAIL', reason: 'CURRENCY_CHANGED', deltaCents?: never }))
+  | { relation: 'preserve-nonblank', field: string, baseline: string, expected: 'nonblank string',
+      actual: { state: 'missing' } | { state: 'present' | 'blank' | 'empty', value: string } }
+);
+export interface Comparison { verdict: Verdict, checks: CheckResult[] }
+export interface Read {
+  effect: 'read';
+  receipt: { action: string, requestId: string, status: 'succeeded', result: Record<string, unknown> };
+}
+type Reads = Record<'baseline' | 'candidate', Read>;
+export type Report = { runId: string, startedUTC: string, runtime: string, caller: string } & (
+  | ({ reads: Reads, comparison: Comparison, contract: Contract, contractSHA256: string,
+       baseline: string, candidate: string } & ({ status: 'PASS', exit: 0 } | { status: 'FAIL', exit: 1 }))
+  | { status: 'ERROR', exit: 2, reads: Partial<Reads>, error: { stage: string, message: string, cleanup?: string, code?: "READ_TIMEOUT" | "RUN_CANCELLED" } }
+);
+export function validateContract(input: unknown): Contract;
+export function compareResults(contract: Contract, baseline: unknown, candidate: unknown): Comparison;
+export const maxConcurrency: 4;
+export interface RunOptions {
+  baseline: string, candidate: string, timeoutMs?: number;
+  callerPort?: number; signal?: AbortSignal; onCaller?: (origin: string) => () => void | Promise<void>;
+}
+export function runContract(contract: Contract, options: RunOptions): Promise<Report>;
+export type QueueCode = 'OK' | 'VIOLATION' | 'QUEUE_FULL' | 'QUEUE_CLOSED' | 'QUEUE_TIMEOUT'
+  | 'QUEUE_CANCELLED' | 'RUN_CANCELLED' | 'READ_TIMEOUT' | 'CONFIGURATION'
+  | 'READ_ERROR' | 'COMPARISON_ERROR' | 'RUNTIME_ERROR' | 'SDK_ERROR';
+export interface QueueStats { waiting: number; running: number; closed: boolean }
+export interface QueueEvent extends QueueStats {
+  id: string;
+  state: 'QUEUED' | 'RUNNING' | Report['status'];
+  code?: QueueCode;
+  waitMs: number;
+  runMs: number;
+}
+export type QueueResult = QueueEvent & (
+  | { state: 'PASS', exit: 0, code: 'OK', report: Extract<Report, {exit: 0}> }
+  | { state: 'FAIL', exit: 1, code: 'VIOLATION', report: Extract<Report, {exit: 1}> }
+  | { state: 'ERROR', exit: 2, code: Exclude<QueueCode, 'OK' | 'VIOLATION'>,
+      report?: Extract<Report, {exit: 2}> }
+);
+export interface ContractQueue {
+  run(contract: Contract, options: RunOptions & { queueTimeoutMs?: number }): Promise<QueueResult>;
+  stats(): QueueStats;
+  close(options?: { cancel?: boolean }): Promise<void>;
+}
+export function createContractQueue(options?: {
+  concurrency?: number;
+  capacity?: number;
+  queueTimeoutMs?: number;
+  onEvent?: (event: Readonly<QueueEvent>) => void;
+}): ContractQueue;

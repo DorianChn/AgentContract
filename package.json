@@ -1,11 +1,29 @@
 {
   "name": "agentcontract",
-  "version": "0.1.0",
+  "version": "0.2.0-preview.1",
   "private": true,
+  "license": "MIT",
+  "files": [
+    "THIRD_PARTY.md", "sdk.mjs", "sdk.d.mts", "contract.schema.json",
+    "cli.mjs", "setup.mjs", "pins.mjs", "compare.mjs", "price.mjs",
+    "lib/{browser,files,fixture,probe,queue,rules,store,v1}.mjs",
+    "caller/*.json", "publisher/*.json", "publisher/bridge/action-bridge.html",
+    "contracts/*.json", "fixtures/*.json", "fixtures/*-actions.js",
+    "docs/sdk.md", "examples/quote", "examples/consumer"
+  ],
   "type": "module",
   "engines": { "node": ">=24.4" },
   "bin": { "agentcontract": "./cli.mjs" },
+  "exports": {
+    ".": { "types": "./sdk.d.mts", "import": "./sdk.mjs" },
+    "./contract.schema.json": "./contract.schema.json"
+  },
   "scripts": {
+    "soak": "node scripts/soak.mjs",
+    "queue:check": "node tests/queue.integration.mjs",
+    "parallel:check": "node tests/parallel.integration.mjs",
+    "quote:check": "node tests/quote.integration.mjs",
+    "sdk:check": "node examples/quote/run.mjs",
     "setup": "node setup.mjs",
     "example": "node example.mjs",
     "test": "node verify.mjs",

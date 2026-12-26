@@ -26,6 +26,10 @@ export function comparePrice(rule, baseline, candidate) {
     throw Error('Product mismatch');
   const expected = { amount: baseline.amount, unit: baseline.unit };
   const actual = { amount: candidate.amount, unit: candidate.unit };
+  return compareAmounts(expected, actual);
+}
+
+export function compareAmounts(expected, actual) {
   const start = cents(expected), end = cents(actual);
   return { expected, actual, expectedCents: String(start), actualCents: String(end),
     deltaCents: String(end - start), verdict: start === end ? 'PASS' : 'FAIL' };

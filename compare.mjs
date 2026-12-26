@@ -14,9 +14,12 @@ export function compare(rule, baseline, candidate) {
     throw Error('This experiment supports exact deadline equality only');
   if ([baseline, candidate].some(row => row.eventId !== rule.args.eventId))
     throw Error('Event mismatch');
-  const expected = baseline[rule.field], actual = candidate[rule.field];
+  return compareInstants(baseline[rule.field], candidate[rule.field]);
+}
+
+export function compareInstants(expected, actual) {
   const start = instant(expected), end = instant(actual);
   return { expected, actual, expectedUTC: new Date(start).toISOString(), actualUTC: new Date(end).toISOString(),
     deltaMs: end - start, deltaHours: (end - start) / 3600000,
-    verdict: Math.abs(end - start) <= rule.toleranceMs ? 'PASS' : 'FAIL' };
+    verdict: end === start ? 'PASS' : 'FAIL' };
 }

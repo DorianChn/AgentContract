@@ -1,0 +1,144 @@
+# One read per release, multiple checks
+
+Use Node 24.4+ (24.x), Git and Chrome or Chromium. From this checkout run:
+
+```sh
+npm run setup
+npm run sdk:check
+```
+
+Setup fetches the pinned browser runtime if missing. No npm dependencies, API keys or model calls are needed. The [example](../examples/quote/run.mjs) starts two loopback publishers on separate OS-assigned ports and replaces only the two example network URLs. The example registers the exact OS-assigned caller origin for each run and removes it afterwards.
+
+| Report in runs/quote-*/ | Expected exit | Evidence |
+| --- | --- | --- |
+| equivalent.json | 0 | Same instant, 1499 cents equals 14.99 dollars, desk A becomes B |
+| drift.json | 1 | +8 hours, +148401 cents, blank desk |
+| wrong-id.json | 2 | The second release returns another SKU. Both receipts are retained without a verdict. |
+
+The example succeeds only if all three expected outcomes and the per-site read counts match. Its servers stop on completion. To inspect saved data offline from this checkout, substitute your report path:
+
+```js
+// replay.mjs
+import { readFileSync } from 'node:fs';
+import { validateContract, compareResults } from './sdk.mjs';
+
+const { contract, reads } = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const rule = validateContract(contract);
+console.log(compareResults(rule, reads.baseline.receipt.result, reads.candidate.receipt.result));
+```
+
+Replay evaluates supplied data. It does not verify the origin or integrity of a saved file.
+
+## Connect two authorized releases
+
+Copy [contract.json](../examples/quote/contract.json). Replace both URLs with your exact network URLs, and map your action, ID and output fields. Follow the [bridge setup](../README.md#check-your-own-staging-releases) and compare the [example handler](../examples/quote/quote.js). Only run against trusted sites you control or have permission to test. Review the allowlist yourself. A site's read declaration cannot guarantee what its implementation does.
+
+```sh
+node cli.mjs --contract my.json --baseline http://127.0.0.1:43175/quotes --candidate http://127.0.0.1:43176/quotes --json -
+```
+
+The command assumes your publishers are running at the template URLs. Use `--contract -` for JSON on stdin. With `--json -`, stdout is JSON and progress goes to stderr. Reports contain inputs and raw responses. Do not include secrets.
+
+The SDK ships as local ESM with [TypeScript declarations](../sdk.d.mts). Import the checkout by relative path, or use `agentcontract` inside the package or via a local workspace link. No registry release is required. An external consumer next to a checkout named AgentContract can use:
+
+```js
+import { readFileSync } from 'node:fs';
+import { validateContract, runContract } from '../AgentContract/sdk.mjs';
+
+try {
+  const rule = validateContract(JSON.parse(readFileSync('my.json', 'utf8')));
+  const [baseline, candidate] = rule.authorizedNetworks;
+  const report = await runContract(rule, { baseline, candidate, timeoutMs: 15000 });
+  console.log(JSON.stringify(report));
+  process.exitCode = report.exit;
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 2;
+}
+```
+
+- `validateContract` returns a detached v1 contract or throws. `compareResults` takes two raw result objects and returns an ordered comparison or throws on unusable data. Both work without setup.
+- `runContract` starts the CLI in a child process and returns its report in memory. Match on `exit` for PASS (0), FAIL (1) or ERROR (2). Invalid SDK input, process launch or report transport failures can reject the promise. The timeout is per read, 1–25000 ms. Browser startup and cleanup take additional time.
+- Every check must pass. A malformed comparison takes priority over any business failure. The CLI retains the original unversioned contracts and their single-result shape. The SDK accepts only version 1, independent of the CLI report version. The built-in `--fixture` option is for unversioned contracts.
+
+## Contract v1
+
+The [Draft 7 schema](../contract.schema.json) supports editor validation. Runtime checks also enforce canonical URL spelling and prevent field overlap within a check. Use plain JSON data only. Unknown properties, versions and relations are rejected. No expressions, callbacks or nested field paths are supported.
+
+- One `get_` action with a letter after the prefix. Names start with an ASCII letter and contain up to 64 letters, digits or underscores in total. Field names exclude `constructor` and `prototype`. The designated nonblank string ID in `args` must be echoed exactly by both results.
+- At least two distinct canonical networks. Use HTTPS or HTTP on localhost or 127.0.0.1. No credentials, query or fragment. Neither target may share the caller origin. Only approved read actions exposed on the bridge and front agent are eligible.
+- Supply 1–32 checks. `same-instant` requires whole seconds and an explicit offset or Z. `same-price` accepts cent or dollar, converts to exact integer cents and rejects fractional cents. Prefer decimal strings to avoid prior JSON number rounding. `preserve-nonblank` requires a nonblank baseline. Missing, empty and whitespace-only candidates fail. Null and wrong types are errors. A different nonblank string passes.
+
+## Calendar dates, request parameters and currency
+
+Run `npm run quote:check` in a checkout with port 43174 free. Ten browser comparisons use synthetic shipping data on two loopback publishers. The [standalone consumer](../examples/consumer/check.mjs) imports only the installed package. Copy it and [contract.json](../examples/consumer/contract.json) into a separate project, install the local tarball as described below, configure the two approved network URLs and run `node check.mjs`. The two publishers must be running and allow the registered caller. The example prints the report and forwards exit 0, 1 or 2.
+
+- Use `same-date` for exact Gregorian YYYY-MM-DD values. Invalid dates, timestamps and mixed formats are errors. The signed `deltaDays` counts calendar boundaries, independent of the host time zone. Use `same-instant` for timestamp equivalence. Neither rule extracts dates or weekdays from prose.
+- Without `idField`, keep the original single nonblank string argument. With `idField`, name the nonblank string identifier echoed in both results. Supply 1–16 named arguments including that ID. Additional values may be strings, booleans or safe integers. No arrays or nested objects. Keys are serialized in ASCII order. The CLI digest still covers the original input bytes. Only the ID must be echoed. Review both raw receipts when checking other inputs.
+- Add `currencyField` to `same-price` to require matching currency codes. A USD to CAD change fails even at equal nominal amounts. Both codes are recorded, with reason `CURRENCY_CHANGED` and no cross-currency delta. Missing, lowercase or unknown codes are errors. Codes use the host Node Intl currency list excluding XXX and XTS. Pin Node and ICU for repeatability. This rule still assumes cent/dollar units and does no FX conversion. Without this mapping the old nominal comparison ignores currency, including changes between USD and CAD.
+
+The schema checks structure. The runtime enforces the link between idField and a nonblank argument, field separation and valid result values. Use trusted read-only publishers only.
+
+## Concurrent runs and cancellation
+
+Run `npm run parallel:check` from a source checkout for two batches of four isolated browsers. See [the test](../tests/parallel.integration.mjs) and [shipping example](../examples/quote/run.mjs) for working publishers.
+
+```js
+// Each job has its own pair of controlled publishers.
+const controller = new AbortController();
+const pending = runContract(rule, {
+  baseline, candidate, signal: controller.signal,
+  onCaller(origin) {
+    // Your fixture updates CORS, frame ancestors and bridge callerOrigins together.
+    return pair.allowTemporarily(origin); // synchronous registration, returns cleanup
+  }
+});
+// Call controller.abort() to cancel this job.
+const report = await pending;
+```
+
+- The SDK accepts four active jobs per loaded module (`maxConcurrency`). A fifth rejects with RangeError without launching a child. Bound your own queue across processes. Every live job uses a CLI process and a separate Chrome with a temporary profile and an OS-assigned debugging port.
+- With `onCaller`, the caller also binds an OS-assigned loopback port. The SDK invokes this trusted application hook after binding and before browsing. Return a cleanup function, which may be async. The SDK awaits cleanup after child exit. Registration must finish within 10 seconds and undo any partial changes if it throws. Keep grants local, temporary and specific to that job. Never allow arbitrary localhost origins.
+- Without the hook the default stays 43174 for existing static policies. Choose a preauthorized port per job using `callerPort` or CLI `--caller-port` (1–65535). Zero requests OS assignment and only works if the publisher can authorize that exact origin. Port conflicts return 2. Built-in `--fixture` already allocates both ports and rejects overrides.
+- A pre-aborted signal rejects before startup. During a run, abort requests cooperative shutdown. Browser startup and cleanup can delay completion. A cancelled read returns ERROR 2 and preserves completed receipts. Cancellation cannot undo a completed operation. Hook or cleanup exceptions reject the SDK promise. Independent CLI processes have no shared limit.
+
+## Bounded queue
+
+Use `createContractQueue` when you have more jobs than browser slots. Run `npm run queue:check` in the checkout for a complete loopback example. The following assumes each job supplies a trusted contract and run options for its own publisher pair. For parallel jobs use distinct preauthorized caller ports or use `onCaller` as shown above.
+
+```js
+import { createContractQueue } from 'agentcontract';
+
+export async function checkReleases(jobs) {
+  const queue = createContractQueue({
+    concurrency: 2, capacity: 16, queueTimeoutMs: 30000,
+    onEvent({ id, state, code, waiting, running, waitMs, runMs }) {
+      console.log({ id, state, code, waiting, running, waitMs, runMs });
+    }
+  });
+  try {
+    const results = await Promise.all(jobs.map(({ rule, options }) => queue.run(rule, options)));
+    process.exitCode = Math.max(0, ...results.map(result => result.exit));
+    return results;
+  } finally {
+    await queue.close({ cancel: true });
+  }
+}
+```
+
+- Defaults are 4 active jobs (1–4), 32 waiting jobs (0–1024), and 60,000 ms to start. Override `queueTimeoutMs` per run (1–2147483647). Capacity zero admits only immediate starts. Each SDK module shares four slots between direct calls and all its queues. Eligible jobs start in submission order. A saturated queue cannot block another queue with capacity. No automatic retries.
+- `queue.stats()` returns waiting and running counts and the closed flag. `close()` stops admission and drains accepted jobs. `close({ cancel: true })` also removes waiters and signals running jobs. Both await release of slots including publisher cleanup. A hanging application cleanup can delay shutdown. Use a separate AbortSignal per job to cancel individually.
+- `run` resolves with a local UUID, final state, code, exit, timings and the CLI report when available. Invalid contracts or SDK options reject before admission. SDK invocation or hook failures produce SDK_ERROR without a report. The direct API retains its original rejection behavior.
+- Optional events are frozen snapshots for QUEUED, RUNNING and terminal PASS, FAIL or ERROR. Rejected admission emits only a terminal event. Monotonic waitMs covers time before dispatch. runMs includes process startup, browser work and cleanup. Events exclude network URLs, inputs, raw errors and receipts. No telemetry is transmitted. Observer failures are ignored and observers are not awaited. Keep them fast. Treat returned reports as private.
+
+| Exit | Code | Meaning |
+| --- | --- | --- |
+| 0 | OK | All checks passed |
+| 1 | VIOLATION | A business check failed |
+| 2 | QUEUE_FULL, QUEUE_CLOSED, QUEUE_TIMEOUT, QUEUE_CANCELLED | No browser started |
+| 2 | READ_TIMEOUT, RUN_CANCELLED | A read timed out or a running job was cancelled |
+| 2 | CONFIGURATION, READ_ERROR, COMPARISON_ERROR, RUNTIME_ERROR, SDK_ERROR | No reliable business verdict |
+
+## Local package
+
+From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.1.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
