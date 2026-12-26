@@ -1,23 +1,22 @@
-# AgentContract SDK preview 0.2.0-preview.5-local.13
+# AgentContract SDK preview 0.2.0-preview.5
 
 **A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 
 AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks deadlines, prices and whether a published pickup location disappears. It saves the receipts and gives CI an exit code.
 
-**Local experiment.** After setup, run `npm run literal:check` for [fixed values](docs/sdk.md#fixed-values-local-preview5-experiment). The [benchmark](benchmark/README.md) compares the old and extended contracts. The pinned GitHub workflow remains on preview.4 and excludes this change.
+**Local release candidate.** [Five-minute trial](benchmark/TRIAL.md) · [Release notes and rollback](docs/preview-5.md) · [Choosing a check](docs/choosing.md)
 
 ## Five-minute SDK quickstart
 
-Use Git, Node 24.4+ (24.x), and Chrome or Chromium. No API key, account or npm install. This preview is local. Start in an empty folder and replace the quoted path with the checkout supplied for review. The public main branch does not contain this preview.
+Start in the supplied preview.5 source root with Git, Node 24.4+ (24.x), npm and Chrome or Chromium. Confirm the version below before running. No API key, account or npm install is needed. Setup normally downloads the pinned public runtime. For offline setup or a local tarball, use the [trial card](benchmark/TRIAL.md). The public main branch does not contain this candidate.
 
 ```powershell
-git clone "<preview-checkout>" AgentContract
-cd AgentContract
+node -p "require('./package.json').version"
 npm.cmd run setup
 npm.cmd run sdk:check
 ```
 
-On Linux use `npm` instead of `npm.cmd`. Setup downloads a pinned runtime from GitHub and verifies it. If browser discovery fails, set `CHROME` to the executable. The example starts two synthetic shipping sites on loopback and reads each through Chrome. Open the printed `runs/quote-*` directory.
+Expect `0.2.0-preview.5`. On Linux use `npm` instead of `npm.cmd`. Setup downloads a pinned runtime from GitHub and verifies it. If browser discovery fails, set `CHROME` to the executable. The example starts two synthetic shipping sites on loopback and reads each through Chrome. Open the printed `runs/quote-*` directory.
 
 | Expected line | What happened | Report |
 | --- | --- | --- |
@@ -27,11 +26,12 @@ On Linux use `npm` instead of `npm.cmd`. Setup downloads a pinned runtime from G
 
 Inspect `reads.baseline.receipt` and `reads.candidate.receipt`, then `comparison.checks` or `error`. **The example exits 0 when all three outcomes match.** For a release gate, propagate the individual exit code as in [check.mjs](examples/consumer/check.mjs). Only use explicitly authorized, compatible read actions. [Share a redacted first-run report](docs/first-run-feedback.md).
 
-To run the same **21 synthetic cases** as the standalone CI sample, use these commands after setup (Git Bash or PowerShell on Windows). Both use temporary loopback ports.
+To run the same **27 synthetic cases** as the standalone CI sample, use these commands after setup (Git Bash or PowerShell on Windows). All three use temporary loopback ports.
 
 ```sh
 node examples/consumer/smoke.mjs
 npm.cmd run compat:check
+npm.cmd run literal:check
 ```
 
 On Linux replace `npm.cmd` with `npm`. For additional signed receipt controls run `npm run signed:check` with loopback port 43174 free.
@@ -40,7 +40,7 @@ On Linux replace `npm.cmd` with `npm`. For additional signed receipt controls ru
 
 **Local review only until the SDK commit pinned in the workflow (checkout `ref`) is published.** After publication, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
 
-Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts** followed by **16 unique browser receipts** across 21 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels), [written deadlines](docs/sdk.md#written-deadlines), [signed receipts](docs/sdk.md#signed-receipt-compatibility) and [bridge policy](docs/sdk.md#bridge-permissions-policy). This tests the package against synthetic sites. It does not exercise your app. CLI reports remain at 0.1.0.
+Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts**, **16** and **12** across 27 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels), [written deadlines](docs/sdk.md#written-deadlines), [signed receipts](docs/sdk.md#signed-receipt-compatibility), [bridge policy](docs/sdk.md#bridge-permissions-policy) and [fixed values](docs/sdk.md#fixed-values). This tests the package against synthetic sites. It does not exercise your app. CLI reports remain at 0.1.0.
 
 ## Hosted demo and earlier release
 

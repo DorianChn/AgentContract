@@ -1,6 +1,6 @@
 {
   "name": "agentcontract",
-  "version": "0.2.0-preview.5-local.13",
+  "version": "0.2.0-preview.5",
   "private": true,
   "license": "MIT",
   "files": [
@@ -9,7 +9,7 @@
     "lib/{browser,files,fixture,probe,queue,rules,store,signed,v1}.mjs",
     "caller/*.json", "publisher/*.json", "publisher/bridge/action-bridge.html",
     "contracts/*.json", "fixtures/*.json", "fixtures/*-actions.js",
-    "docs/sdk.md", "examples/quote", "examples/consumer"
+    "docs/sdk.md", "docs/preview-5.md", "docs/choosing.md", "benchmark/TRIAL.md", "examples/quote", "examples/consumer"
   ],
   "type": "module",
   "engines": { "node": ">=24.4" },

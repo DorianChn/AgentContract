@@ -177,7 +177,7 @@ export async function checkReleases(jobs) {
 
 ## Local package
 
-From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.5-local.13.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
+From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.5.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
 
 ## Signed receipt compatibility
 
@@ -211,7 +211,7 @@ Look at `reads.baseline.bridgePolicy` and `reads.candidate.bridgePolicy`. A read
 
 This compares a declared literal. It does not read your configuration file, parse policy semantics, evaluate browser enforcement, inspect other pages or assess overall security. See [Fetch response filtering](https://fetch.spec.whatwg.org/#concept-filtered-response-cors) and [Permissions-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy).
 
-## Fixed values (local preview.5 experiment)
+## Fixed values
 
 Append an explicit literal to a v1 contract's checks. For example, keep the service tier while allowing a price rewrite:
 

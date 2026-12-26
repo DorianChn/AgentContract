@@ -6,7 +6,7 @@ Pick the simplest check that expresses the requirement. To keep the tier fixed, 
 
 ## Run locally
 
-Use the review checkout at `dd894131feda7ea42a269c900f38409e63b87502` or a descendant with the same benchmark. After [setup](TRIAL.md), run from the repo root with Node 24 and a populated npm cache:
+Use the preview.5 source checkout. The benchmark code and its dependencies are excluded from the SDK archive. After [setup](TRIAL.md), run from the repo root with Node 24 and a populated npm cache:
 
 ```sh
 npm ci --prefix benchmark --offline --ignore-scripts --no-audit --no-fund
