@@ -1,4 +1,4 @@
-# AgentContract SDK preview 0.2.0-preview.3
+# AgentContract SDK preview 0.2.0-preview.4
 
 **A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 
@@ -25,13 +25,20 @@ On Linux use `npm` instead of `npm.cmd`. Setup downloads a pinned runtime from G
 
 Inspect `reads.baseline.receipt` and `reads.candidate.receipt`, then `comparison.checks` or `error`. **The example exits 0 when all three outcomes match.** For a release gate, propagate the individual exit code as in [check.mjs](examples/consumer/check.mjs). Only use explicitly authorized, compatible read actions. [Share a redacted first-run report](docs/first-run-feedback.md).
 
-Optional after setup: run `npm run signed:check` for [signed receipt compatibility](docs/sdk.md#signed-receipt-compatibility) in the local checkout. The pinned CI sample below predates this check.
+To run the same **21 synthetic cases** as the standalone CI sample, use these commands after setup (Git Bash or PowerShell on Windows). Both use temporary loopback ports.
+
+```sh
+node examples/consumer/smoke.mjs
+npm.cmd run compat:check
+```
+
+On Linux replace `npm.cmd` with `npm`. For additional signed receipt controls run `npm run signed:check` with loopback port 43174 free.
 
 ## Copy the SDK smoke workflow
 
-**Local review only until SDK commit `a6683c1070f797f4a2385c9f77e0a139ec743147` is published.** After publication, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
+**Local review only until SDK commit `5a70a5bbc34b4b2fca5af7523db13b60765faada` is published.** After publication, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
 
-Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts** across 13 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels) and [written deadlines](docs/sdk.md#written-deadlines). This tests the package against synthetic sites. It does not exercise your app. CLI reports remain at 0.1.0.
+Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts** followed by **16 unique browser receipts** across 21 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels), [written deadlines](docs/sdk.md#written-deadlines), [signed receipts](docs/sdk.md#signed-receipt-compatibility) and [bridge policy](docs/sdk.md#bridge-permissions-policy). This tests the package against synthetic sites. It does not exercise your app. CLI reports remain at 0.1.0.
 
 ## Hosted demo and earlier release
 
