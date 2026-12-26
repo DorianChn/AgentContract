@@ -61,8 +61,8 @@
               "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
             },
             "if": { "properties": { "mode": { "const": "history" } } },
-            "then": { "required": ["sha256"] },
-            "else": { "not": { "required": ["sha256"] } }
+            "then": { "properties": { "sha256": {} }, "required": ["sha256"] },
+            "else": { "not": { "properties": { "sha256": {} }, "required": ["sha256"] } }
           },
           {
             "type": "object", "additionalProperties": false, "required": ["relation", "field", "textField"],
