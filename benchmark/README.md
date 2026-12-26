@@ -36,3 +36,9 @@ Node 24.22.1, Chrome 159.0.8154.110. Counts below apply only to these selected e
 | SDK | 0 | 1 (literal tier) | 3 ERROR | 14.53 µs |
 
 The 12 shared live invocations took 13.22 s in total, including SDK process and browser lifecycle, discovery, reads and comparison. No separate browser time is charged to any replay method. Schema initialization took 16.21 ms. Replay times exclude fixture setup, browser work and disk I/O. Each case uses 20 warmups and five batches of 100 calls. The table reports the median of per-case batch medians. SDK replay includes validation and copying. Small timings are sensitive to JIT and scheduling. No production throughput or adoption is inferred.
+
+## Local follow-up • fixed-value
+
+The table above records the original Round 12 results. In this checkout run the same commands after setup without switching back to the old version. The runner now appends a fourth column, `withLiteral`. It adds an explicit fixed-value check for the known requirement that display must equal Standard. The original `sdk` column replays the unchanged three-check configuration on those same receipts using the current engine. It does not load an old binary. The JSON report for each live call contains the extended contract. The original cases, expected outcomes and Draft 7 schema are unchanged.
+
+This is a targeted correction on a known dataset, not an estimate of unseen error rates. For separate boolean, integer, string and missing-field examples run `npm run literal:check` from the source root. A single direct equality assertion remains sufficient when only one literal matters.

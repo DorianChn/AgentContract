@@ -45,7 +45,9 @@ let second;
 try {
   second = await publish(callers);
   const baseline = first.url, candidate = second.url;
-  const rule = { ...template, authorizedNetworks: [baseline, candidate] };
+  const original = { ...template, authorizedNetworks: [baseline, candidate] };
+  const rule = { ...original, checks: [...original.checks,
+    { relation: 'fixed-value', field: 'display', expected: 'Standard' }] };
   first.set(suite.baseline);
   for (const [name, expected, patch, rationale] of suite.cases) {
     const next = { ...suite.baseline, ...patch };
@@ -71,24 +73,26 @@ try {
     assert.deepEqual(a, suite.baseline);
     assert.deepEqual(b, next);
     const changed = fields.filter(key => a[key] !== b[key]);
+    const replay = contract => () => {
+      try { return compareResults(contract, a, b).verdict; }
+      catch (error) {
+        if (report.exit !== 2 || error.message !== report.error.message) throw error;
+        return 'ERROR';
+      }
+    };
     const methods = {
       schema: () => validate(a) && validate(b) ? 'PASS' : 'FAIL',
       equality: () => fields.every(key => a[key] === b[key]) ? 'PASS' : 'FAIL',
-      sdk: () => {
-        try { return compareResults(rule, a, b).verdict; }
-        catch (error) {
-          if (report.exit !== 2 || error.message !== report.error.message) throw error;
-          return 'ERROR';
-        }
-      }
+      sdk: replay(original),
+      withLiteral: replay(rule)
     };
     const verdict = Object.fromEntries(Object.entries(methods).map(([key, fn]) => [key, fn()]));
     const schemaError = validate.errors?.[0] ?? null;
-    assert.equal(verdict.sdk, report.status);
+    assert.equal(verdict.withLiteral, report.status);
     const replayUs = Object.fromEntries(Object.entries(methods).map(([key, fn]) => [key, measure(fn, verdict[key])]));
     rows.push({ name, expected, rationale, verdict, changed, schemaError, liveMs, replayUs,
       evidence: name + '.json', requestIds: pair.map(r => r.requestId) });
-    console.log(name, expected, verdict.schema, verdict.equality, verdict.sdk, Math.round(liveMs), 'ms');
+    console.log(name, expected, verdict.schema, verdict.equality, verdict.sdk, verdict.withLiteral, Math.round(liveMs), 'ms');
   }
   assert.equal(first.count(), rows.length);
   assert.equal(second.count(), rows.length);
@@ -98,7 +102,7 @@ try {
 }
 
 const summary = {};
-for (const method of ['schema', 'equality', 'sdk']) {
+for (const method of ['schema', 'equality', 'sdk', 'withLiteral']) {
   const matrix = {};
   for (const expected of ['PASS', 'FAIL', 'ERROR']) {
     const matching = rows.filter(r => r.expected === expected);

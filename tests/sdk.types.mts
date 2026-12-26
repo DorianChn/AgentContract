@@ -13,6 +13,7 @@ export async function consume(input: unknown, baseline: string, candidate: strin
   if (report.exit === 2) return report.error.message;
   const { checks } = compareResults(rule, report.reads.baseline.receipt.result, report.reads.candidate.receipt.result);
   return checks.map(check => {
+    if (check.relation === 'fixed-value') return check.actual.state === 'missing' ? check.reason : check.actual.value;
     if (check.relation === 'bridge-permissions-policy') return check.actual.state;
     if (check.relation === 'signed-receipt') return check.reason ?? check.actual.valid;
     if (check.relation === 'same-price') return check.reason === 'CURRENCY_CHANGED' ? check.reason : BigInt(check.deltaCents);
@@ -42,6 +43,7 @@ export const shipping: Contract = {
   args: { count: 2, insured: false, sku: 'box-9' },
   authorizedNetworks: ['http://127.0.0.1:43175/quotes', 'http://127.0.0.1:43176/quotes'],
   checks: [
+    { relation: 'fixed-value', field: 'insured', expected: false },
     { relation: 'same-deadline', field: 'expiresAt', textField: 'deadlineLabel' },
     { relation: 'weekday-date', field: 'expiresAt', textField: 'display' },
     { relation: 'same-date', field: 'expiresAt' },

@@ -29,6 +29,20 @@
       "items": {
         "oneOf": [
           {
+            "type": "object", "additionalProperties": false, "required": ["relation", "field", "expected"],
+            "properties": {
+              "relation": { "const": "fixed-value" },
+              "field": { "allOf": [
+                { "$ref": "#/definitions/field" },
+                { "not": { "enum": ["toString", "toLocaleString", "valueOf", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable"] } }
+              ] },
+              "expected": { "anyOf": [
+                { "type": "string" }, { "type": "boolean" }, { "type": "null" },
+                { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }
+              ] }
+            }
+          },
+          {
             "type": "object", "additionalProperties": false, "required": ["relation", "expected"],
             "properties": {
               "relation": { "const": "bridge-permissions-policy" },

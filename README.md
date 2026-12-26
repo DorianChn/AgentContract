@@ -1,8 +1,10 @@
-# AgentContract SDK preview 0.2.0-preview.4
+# AgentContract SDK preview 0.2.0-preview.5-local.13
 
 **A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 
 AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks deadlines, prices and whether a published pickup location disappears. It saves the receipts and gives CI an exit code.
+
+**Local experiment.** After setup, run `npm run literal:check` for [fixed values](docs/sdk.md#fixed-values-local-preview5-experiment). The [benchmark](benchmark/README.md) compares the old and extended contracts. The pinned GitHub workflow remains on preview.4 and excludes this change.
 
 ## Five-minute SDK quickstart
 

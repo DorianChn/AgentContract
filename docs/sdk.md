@@ -177,7 +177,7 @@ export async function checkReleases(jobs) {
 
 ## Local package
 
-From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.4.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
+From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.5-local.13.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
 
 ## Signed receipt compatibility
 
@@ -210,3 +210,27 @@ Access-Control-Expose-Headers: Permissions-Policy, Access-Control-Expose-Headers
 Look at `reads.baseline.bridgePolicy` and `reads.candidate.bridgePolicy`. A readable baseline must match the expected string. Comparison uses the exact browser-visible value after Fetch header processing. A changed value or confirmed absence on the candidate is FAIL 1. Unknown exposure, denied reads, non-200 responses and an unusable baseline are ERROR 2. A visible matching value is PASS 0. Offline `compareResults` cannot establish browser evidence and rejects this check.
 
 This compares a declared literal. It does not read your configuration file, parse policy semantics, evaluate browser enforcement, inspect other pages or assess overall security. See [Fetch response filtering](https://fetch.spec.whatwg.org/#concept-filtered-response-cors) and [Permissions-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy).
+
+## Fixed values (local preview.5 experiment)
+
+Append an explicit literal to a v1 contract's checks. For example, keep the service tier while allowing a price rewrite:
+
+```json
+[
+  { "relation": "same-price", "amountField": "fee", "unitField": "currencyUnit" },
+  { "relation": "fixed-value", "field": "display", "expected": "Standard" }
+]
+```
+
+Only an own, flat field is allowed. Use the usual v1 field names, excluding the ID and Object prototype names. No paths, accessors or code. Expected values and comparable data are JSON strings, booleans, null or safe integers (±9007199254740991). Comparison uses parsed JS values with strict equality. No trimming, case folding, Unicode normalization or coercion. Zero and negative zero compare equal. JSON numeric precision lost before comparison cannot be recovered. Use strings for exact decimal text.
+
+| Condition | Result |
+| --- | --- |
+| Both sides match the declaration | PASS 0 |
+| Candidate key missing, even for expected null | FAIL 1, FIELD_MISSING |
+| Present but different supported value or type, including null | FAIL 1, VALUE_CHANGED |
+| Baseline missing or different, unknown rule, invalid config, array, object, unsafe or fractional number | ERROR 2 |
+
+A missing candidate has `actual.state = "missing"`. A present one includes `actual.value`, including explicit null. A comparison error stops the entire comparison, even if another check failed. A publisher may reject invalid output earlier in the runtime, which is also ERROR. Only assert public test values because reports contain the contract and responses.
+
+Run `npm run literal:check` after setup. It uses two local synthetic publishers and checks strings, booleans, integers, absence, an inconsistent baseline and simultaneous drift. The null and unsupported-type cases use offline SDK tests because these quote fixtures declare typed fields.

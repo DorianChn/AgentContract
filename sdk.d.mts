@@ -3,7 +3,11 @@ type SignedCheck = { relation: 'signed-receipt', field: string, signatureField: 
 type Verification = { sha256: string, valid: boolean };
 type PolicyCheck = { relation: 'bridge-permissions-policy', expected: string };
 type PolicyReading = { state: 'visible', value: string } | { state: 'missing' };
+// Numbers must be safe integers. Runtime validation enforces the range.
+export type FixedValue = string | boolean | number | null;
+type FixedCheck = { relation: 'fixed-value', field: string, expected: FixedValue };
 export type Check =
+  | FixedCheck
   | PolicyCheck
   | SignedCheck
   | { relation: 'weekday-date' | 'same-deadline', field: string, textField: string }
@@ -22,6 +26,10 @@ export interface Contract {
 export type Verdict = 'PASS' | 'FAIL';
 type Money = { amount: string | number, unit: 'cent' | 'dollar', currency?: string };
 export type CheckResult = { verdict: Verdict } & (
+  | (FixedCheck & (
+      { actual: { state: 'missing' }, verdict: 'FAIL', reason: 'FIELD_MISSING' }
+    | { actual: { state: 'present', value: FixedValue }, verdict: 'FAIL', reason: 'VALUE_CHANGED' }
+    | { actual: { state: 'present', value: FixedValue }, verdict: 'PASS', reason?: never }))
   | (PolicyCheck & { actual: PolicyReading, reason?: 'POLICY_MISSING' | 'POLICY_CHANGED' })
   | (SignedCheck & { expected: Verification, actual: Verification, reason?: 'SIGNATURE_INVALID' | 'HISTORY_CHANGED' })
   | { relation: 'same-deadline', field: string, textField: string,

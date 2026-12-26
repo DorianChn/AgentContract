@@ -150,6 +150,7 @@ if (report.error) {
     if (result.relation) line(result.relation + ' ' + (result.field ?? result.amountField ?? 'Permissions-Policy') + ' ' + result.verdict);
     line('Expected ' + JSON.stringify(result.expected) + '  →  received ' + JSON.stringify(result.actual));
     if (result.relation === 'preserve-nonblank' || (!result.relation && result.field === 'pickupLocation')) line('Baseline ' + result.field + ' ' + JSON.stringify(result.baseline));
+    else if (result.relation === 'fixed-value') line(result.reason ?? 'Value matched');
     else if (result.relation === 'bridge-permissions-policy') line(result.reason ?? 'Policy matched');
     else if (result.relation === 'signed-receipt') line(result.reason ?? 'Verified ' + result.mode);
     else if (result.relation === 'weekday-date' || result.relation === 'same-deadline') line(result.textField + ': ' + (result.reason ?? 'consistent'));
