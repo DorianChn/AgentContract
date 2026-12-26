@@ -1,0 +1,45 @@
+name: AgentContract SDK smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [sdk-preview]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name == 'workflow_dispatch' || github.repository == 'DorianChn/AgentContract'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: DorianChn/AgentContract
+          ref: 9034f6d18172e7be124dd8bedfb43320047ede32
+          path: sdk
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - name: Pack the pinned SDK and test it in a fresh consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C sdk rev-parse HEAD
+          node --version
+          npm --version
+          mkdir consumer
+          (cd sdk && npm pack --offline --ignore-scripts --pack-destination ../consumer)
+          cp sdk/examples/consumer/smoke.mjs consumer/
+          cd consumer
+          echo '{"private":true,"type":"module"}' > package.json
+          npm install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.1.tgz
+          node node_modules/agentcontract/setup.mjs
+          node smoke.mjs

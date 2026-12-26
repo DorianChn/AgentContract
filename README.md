@@ -1,5 +1,9 @@
 # AgentContract SDK preview 0.2.0-preview.1
 
+**Try the installed SDK in Actions.** Copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) into `.github/workflows/` on the default branch of a public test repository with Actions enabled. Select **Actions → AgentContract SDK smoke → Run workflow**. The workflow checks out only the pinned SDK (9034f6d), creates an empty consumer and uses standard Ubuntu and Windows runners. No custom secrets, API keys, npm publication or deployment. GitHub supplies the read-only checkout token. The first setup fetches the pinned browser runtime. Chrome comes from the runner image.
+
+Expect `equivalent 0`, `next-day 1`, `currency 1`, `unknown 2` and eight distinct browser receipts. The smoke test asserts these outcomes, including expected failures. For a release gate forward the real exit code as in [check.mjs](examples/consumer/check.mjs). This exercise uses synthetic sites and does not test your own application. The hosted demo and main-branch CI below cover the earlier release. The CLI report format remains 0.1.0.
+
 **A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 
 AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks deadlines, prices and whether a published pickup location disappears. It saves the receipts and gives CI an exit code.
