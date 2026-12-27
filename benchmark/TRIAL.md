@@ -1,6 +1,6 @@
-# Five-minute trial • AgentContract 0.2.0-preview.7
+# Five-minute trial • AgentContract 0.2.0-preview.8
 
-Use a supplied preview.7 checkout or the reviewed tarball. No npm registry release is assumed. You need Git, Node 24.4+ (24.x), npm and installed Chrome or Chromium. This example uses two temporary loopback sites, no model, login, API key or deployment. On Linux use `npm` for `npm.cmd`. Stop if a command fails.
+Use a supplied preview.8 checkout or the reviewed tarball. No npm registry release is assumed. You need Git, Node 24.4+ (24.x), npm and installed Chrome or Chromium. This example uses two temporary loopback sites, no model, login, API key or deployment. On Linux use `npm` for `npm.cmd`. Stop if a command fails.
 
 **Source:** open a terminal in the supplied source root. Skip to setup.
 
@@ -8,11 +8,11 @@ Use a supplied preview.7 checkout or the reviewed tarball. No npm registry relea
 
 ```powershell
 node -e "require('node:fs').writeFileSync('package.json', JSON.stringify({private:true,type:'module'}), {flag:'wx'})"
-npm.cmd install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.7.tgz
+npm.cmd install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.8.tgz
 cd node_modules/agentcontract
 ```
 
-**Setup:** check the package first. Expect `agentcontract 0.2.0-preview.7`.
+**Setup:** check the package first. Expect `agentcontract 0.2.0-preview.8`.
 
 ```powershell
 node -p "const p=require('./package.json'); p.name+' '+p.version"

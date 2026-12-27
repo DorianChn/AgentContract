@@ -1,7 +1,7 @@
-# Which publisher versions work with preview.7?
+# Publisher compatibility matrix
 
 The caller and static server stay at Cognizant `0fcb1164e6bc8e0e24378d93226002e929231d9a`.
-Only the publisher files vary. Both official Apache-2.0 examples produced this matrix in local Chrome.
+Only the publisher files vary. Historical local Chrome results with the two Apache-2.0 examples, recorded before preview.8. The commands below target the new candidate.
 Rows are baseline, columns are candidate. Values are SDK exit codes.
 
 | Publisher | 0.2.2 | scoped | pinned | 0.2.3 |
@@ -40,7 +40,7 @@ npm pack --offline --ignore-scripts --pack-destination "$trial"
 cp benchmark/upstream.mjs "$trial/"
 cd "$trial"
 printf '{"private":true,"type":"module"}\n' > package.json
-npm install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.7.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.8.tgz
 node node_modules/agentcontract/setup.mjs
 ref=node_modules/agentcontract/.local/reference
 git -C "$ref" rev-parse HEAD '0.2.2^{commit}' '0.2.3^{commit}'

@@ -1,4 +1,4 @@
-// Copy into a clean consumer with the preview.7 tarball installed and setup complete.
+// Copy into a clean consumer with the preview.8 tarball installed and setup complete.
 import { runContract } from 'agentcontract';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -20,7 +20,7 @@ const pins = {
 const origin = 'http://[::1]:8083';
 const sdk = fileURLToPath(new URL('.', import.meta.resolve('agentcontract')));
 const version = JSON.parse(readFileSync(join(sdk, 'package.json'))).version;
-assert.equal(version, '0.2.0-preview.7');
+assert.equal(version, '0.2.0-preview.8');
 const reference = join(sdk, '.local/reference');
 const git = (dir, ...args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8' }).trim();
 const sha = data => createHash('sha256').update(data).digest('hex');
