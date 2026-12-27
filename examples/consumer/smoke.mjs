@@ -7,7 +7,7 @@ const data = async name => (await import(moduleURL(name), { with: { type: 'json'
 const template = await data('./examples/consumer/contract.json');
 const pkg = await data('./package.json');
 
-assert.equal(pkg.version, '0.2.0-preview.5');
+assert.equal(pkg.version, '0.2.0-preview.6-local.15');
 const callers = [], ids = new Set();
 const left = await publish(callers);
 let right;

@@ -17,6 +17,8 @@ export type Check =
 export interface Contract {
   version: 1;
   action: `get_${string}`;
+  /** Only for a single site-wide read with args: {} and no idField. */
+  singleton?: true;
   idField?: string;
   args: Record<string, string | number | boolean>;
   authorizedNetworks: readonly string[];

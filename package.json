@@ -1,6 +1,6 @@
 {
   "name": "agentcontract",
-  "version": "0.2.0-preview.5",
+  "version": "0.2.0-preview.6-local.15",
   "private": true,
   "license": "MIT",
   "files": [
@@ -9,7 +9,7 @@
     "lib/{browser,files,fixture,probe,queue,rules,store,signed,v1}.mjs",
     "caller/*.json", "publisher/*.json", "publisher/bridge/action-bridge.html",
     "contracts/*.json", "fixtures/*.json", "fixtures/*-actions.js",
-    "docs/sdk.md", "docs/preview-5.md", "docs/choosing.md", "benchmark/TRIAL.md", "examples/quote", "examples/consumer"
+    "docs/sdk.md", "docs/harbor.md", "docs/preview-5.md", "docs/choosing.md", "benchmark/TRIAL.md", "examples/quote", "examples/consumer"
   ],
   "type": "module",
   "engines": { "node": ">=24.4" },
@@ -26,6 +26,7 @@
     "compat:check": "node examples/consumer/compat.mjs",
     "signed:check": "node tests/signed.integration.mjs",
     "literal:check": "node examples/consumer/literal.mjs",
+    "harbor:check": "node examples/consumer/harbor.mjs",
     "sdk:check": "node examples/quote/run.mjs",
     "setup": "node setup.mjs",
     "example": "node example.mjs",

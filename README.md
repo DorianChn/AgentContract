@@ -1,10 +1,14 @@
-# AgentContract SDK preview 0.2.0-preview.5
+# AgentContract SDK • 0.2.0-preview.6-local.15
+
+**Local integration branch.** Follow [Harbor Tours](docs/harbor.md) for the zero-argument read experiment. The published preview.5, its workflow and the trial below do not include this option. For that original trial use commit `8c2ad951222cdf49df14677d7615596cd5d3b65f`.
+
+## Previous preview • 0.2.0-preview.5
 
 **A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 
 AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks deadlines, prices and whether a published pickup location disappears. It saves the receipts and gives CI an exit code.
 
-**Local release candidate.** [Five-minute trial](benchmark/TRIAL.md) · [Release notes and rollback](docs/preview-5.md) · [Choosing a check](docs/choosing.md)
+**Preview.5 reference.** [Five-minute trial](benchmark/TRIAL.md) · [Release notes and rollback](docs/preview-5.md) · [Choosing a check](docs/choosing.md)
 
 ## Five-minute SDK quickstart
 
@@ -38,7 +42,7 @@ On Linux replace `npm.cmd` with `npm`. For additional signed receipt controls ru
 
 ## Copy the SDK smoke workflow
 
-**Local review only until the SDK commit pinned in the workflow (checkout `ref`) is published.** After publication, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
+For preview.5, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
 
 Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts**, **16** and **12** across 27 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels), [written deadlines](docs/sdk.md#written-deadlines), [signed receipts](docs/sdk.md#signed-receipt-compatibility), [bridge policy](docs/sdk.md#bridge-permissions-policy) and [fixed values](docs/sdk.md#fixed-values). This tests the package against synthetic sites. It does not exercise your app. CLI reports remain at 0.1.0.
 

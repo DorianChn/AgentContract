@@ -24,3 +24,13 @@ for (const [check, expected] of cases) {
   else assert.throws(() => validateContract(contract));
 }
 console.log(cases.length, 'schema and runtime checks passed');
+
+const singleton = { ...template, singleton: true, args: {} };
+for (const [patch, valid] of [[{}, true], [{ args: template.args }, false], [{ idField: 'sku' }, false],
+  [{ singleton: false }, false], [{ singleton: null }, false]]) {
+  const contract = { ...singleton, ...patch };
+  assert.equal(validate(contract), valid);
+  if (valid) validateContract(contract);
+  else assert.throws(() => validateContract(contract));
+}
+console.log('5 singleton schema and runtime checks passed');

@@ -8,9 +8,10 @@
   "properties": {
     "version": { "const": 1 },
     "action": { "type": "string", "pattern": "^get_[A-Za-z][A-Za-z0-9_]{0,59}$" },
+    "singleton": { "const": true },
     "idField": { "$ref": "#/definitions/field" },
     "args": {
-      "type": "object", "minProperties": 1, "maxProperties": 16,
+      "type": "object", "maxProperties": 16,
       "propertyNames": { "$ref": "#/definitions/field" },
       "additionalProperties": { "anyOf": [
         { "type": "string" }, { "type": "boolean" },
@@ -92,10 +93,17 @@
       }
     }
   },
-  "if": { "properties": { "idField": {} }, "required": ["idField"] },
+  "if": { "properties": { "singleton": {} }, "required": ["singleton"] },
+  "then": {
+    "properties": { "args": { "type": "object", "maxProperties": 0 }, "idField": false }
+  },
   "else": {
-    "properties": { "args": { "type": "object", "maxProperties": 1,
-      "additionalProperties": { "type": "string", "pattern": "\\S" } } }
+    "properties": { "args": { "type": "object", "minProperties": 1 } },
+    "if": { "properties": { "idField": {} }, "required": ["idField"] },
+    "else": {
+      "properties": { "args": { "type": "object", "maxProperties": 1,
+        "additionalProperties": { "type": "string", "pattern": "\\S" } } }
+    }
   },
   "definitions": {
     "field": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$", "not": { "enum": ["constructor", "prototype"] } }

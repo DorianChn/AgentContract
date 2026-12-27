@@ -50,3 +50,9 @@ export const shipping: Contract = {
     { relation: 'same-price', amountField: 'fee', unitField: 'currencyUnit', currencyField: 'currency' }
   ]
 };
+
+export const harbor: Contract = {
+  version: 1, action: 'get_tours_state', singleton: true, args: {},
+  authorizedNetworks: ['http://127.0.0.1:8101/marrow_point_harbor_tours', 'http://127.0.0.1:8102/marrow_point_harbor_tours'],
+  checks: [{ relation: 'fixed-value', field: 'harborDuesPerPassenger', expected: '$1.50' }]
+};
