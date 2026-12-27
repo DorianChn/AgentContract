@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { buffer } from 'node:stream/consumers';
-import { authorizeV1, compareV1 } from './lib/v1.mjs';
+import { authorizeV1, compareV1, IdentityMismatch } from './lib/v1.mjs';
 import { once } from 'node:events';
 import { parseArgs } from 'node:util';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { verifyPins, revision } from './pins.mjs';
-import { authorize, evaluate } from './lib/rules.mjs';
+import { authorize, evaluate, ReadRefusal } from './lib/rules.mjs';
 import { callerFiles, cliOrigin, serve, json } from './lib/files.mjs';
 import { startFixture } from './lib/fixture.mjs';
 import { withChrome, readTarget } from './lib/browser.mjs';
@@ -124,6 +124,9 @@ try {
   report.error = error instanceof SuppressedError
     ? { stage, message: error.suppressed.message, cleanup: error.error.message }
     : { stage, message: error.message };
+  const primary = error instanceof SuppressedError ? error.suppressed : error;
+  if (primary instanceof ReadRefusal) report.error.diagnostic = primary.diagnostic;
+  if (primary instanceof IdentityMismatch) report.error.diagnostic = 'RESULT_ID_MISMATCH';
   if (['READ_TIMEOUT', 'RUN_CANCELLED'].includes(error.code)) report.error.code = error.code;
 }
 report.finishedUTC = new Date().toISOString();

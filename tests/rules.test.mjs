@@ -45,3 +45,33 @@ test('unsupported dates and missing receipts do not get a verdict', () => {
   for (const bad of [row('2027-02-30T00:00:00Z'), row('2027-01-09T00:30:00'), {}, null])
     assert.throws(() => evaluate(time, valid, bad));
 });
+
+test('report only the first observed read refusal without target or argument data', () => {
+  const target = 'https://private.invalid/opaque';
+  const rule = { ...price, args: { sku: 'private-value' } };
+  const name = 'website_get_price';
+  const entry = { ref: target + '#get_price', effect: 'read', availability: 'bridge' };
+  let prepared = 0;
+  for (const [reason, change] of [
+    ['ACTION_NOT_VISIBLE', { ref: 'unrelated' }],
+    ['EFFECT_NOT_READ', { effect: 'write' }],
+    ['EFFECT_NOT_READ', { effect: 'irreversible' }],
+    ['EFFECT_NOT_READ', { effect: undefined }],
+    ['NOT_BRIDGE', { availability: 'local-only' }],
+    ['MANIFEST_NOT_LISTED', { allowed: [] }],
+    ['FRONT_NOT_LISTED', { tools: [], toolbox: null }],
+    ['TOOLBOX_MISMATCH', { toolbox: 'different' }]
+  ]) {
+    const engine = { actions: { catalog: () => [{ ...entry, ...change }], prepare() { prepared++; } } };
+    const peer = { base: target, manifest: { actions: { agentTools: change.allowed ?? [rule.action] } },
+      network: { findFrontMan: () => 'reader', getAgentSpec: key => key === 'reader'
+        ? { tools: change.tools ?? [name] } : { toolbox: change.toolbox ?? name } } };
+    assert.throws(() => readPlan(engine, peer, target, rule), error => {
+      assert.equal(error.diagnostic, reason);
+      assert.match(error.message, /^No approved read-only bridge action/);
+      assert.doesNotMatch(error.message, /private|opaque|get_price/);
+      return true;
+    });
+  }
+  assert.equal(prepared, 0);
+});

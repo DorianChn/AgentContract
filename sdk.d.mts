@@ -57,10 +57,12 @@ export interface Read {
   receipt: { action: string, requestId: string, status: 'succeeded', result: Record<string, unknown> };
 }
 type Reads = Record<'baseline' | 'candidate', Read>;
+export type ReadDiagnostic = 'ACTION_NOT_VISIBLE' | 'EFFECT_NOT_READ' | 'NOT_BRIDGE' |
+  'MANIFEST_NOT_LISTED' | 'FRONT_NOT_LISTED' | 'TOOLBOX_MISMATCH' | 'RESULT_ID_MISMATCH';
 export type Report = { runId: string, startedUTC: string, runtime: string, caller: string } & (
   | ({ reads: Reads, comparison: Comparison, contract: Contract, contractSHA256: string,
        baseline: string, candidate: string } & ({ status: 'PASS', exit: 0 } | { status: 'FAIL', exit: 1 }))
-  | { status: 'ERROR', exit: 2, reads: Partial<Reads>, error: { stage: string, message: string, cleanup?: string, code?: "READ_TIMEOUT" | "RUN_CANCELLED" } }
+  | { status: 'ERROR', exit: 2, reads: Partial<Reads>, error: { stage: string, message: string, cleanup?: string, diagnostic?: ReadDiagnostic, code?: "READ_TIMEOUT" | "RUN_CANCELLED" } }
 );
 export function validateContract(input: unknown): Contract;
 export function compareResults(contract: Contract, baseline: unknown, candidate: unknown): Comparison;

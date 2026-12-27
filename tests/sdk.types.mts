@@ -10,7 +10,7 @@ export async function consume(input: unknown, baseline: string, candidate: strin
       return () => { allowed.delete(origin); };
     }
   });
-  if (report.exit === 2) return report.error.message;
+  if (report.exit === 2) return report.error.diagnostic ?? report.error.message;
   const { checks } = compareResults(rule, report.reads.baseline.receipt.result, report.reads.candidate.receipt.result);
   return checks.map(check => {
     if (check.relation === 'fixed-value') return check.actual.state === 'missing' ? check.reason : check.actual.value;

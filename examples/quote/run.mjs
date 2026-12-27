@@ -51,6 +51,7 @@ try {
     }
     if (exit === 2) {
       assert.equal(report.error.stage, 'comparison');
+      assert.equal(report.error.diagnostic, 'RESULT_ID_MISMATCH');
       assert.match(report.error.message, /ID mismatch/);
       assert.equal(report.comparison, undefined);
     } else {

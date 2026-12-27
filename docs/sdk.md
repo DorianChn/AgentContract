@@ -29,6 +29,30 @@ console.log(compareResults(rule, reads.baseline.receipt.result, reads.candidate.
 
 Replay evaluates supplied data. It does not verify the origin or integrity of a saved file.
 
+## Diagnose a rejected read
+
+On ERROR (2), inspect `error.stage` and optional `error.diagnostic`.
+For example, `candidate / FRONT_NOT_LISTED` means the selected front agent
+does not list the website tool. Check the published network with its owner.
+Keep the action disabled unless it is explicitly authorized and read-only.
+
+| Diagnostic | First observed mismatch |
+| --- | --- |
+| ACTION_NOT_VISIBLE | No exact reference in the caller-visible catalog. The cause is unknown. |
+| EFFECT_NOT_READ | The visible action's effect is not read. |
+| NOT_BRIDGE | The visible action is not available through the bridge. |
+| MANIFEST_NOT_LISTED | The action is absent from manifest actions.agentTools. |
+| FRONT_NOT_LISTED | The front agent does not list the website tool. |
+| TOOLBOX_MISMATCH | The corresponding tool lacks the exact toolbox binding. |
+| RESULT_ID_MISMATCH | After both reads, a result does not echo the requested top-level ID. |
+
+These codes are separate from timeout and cancellation codes in `error.code`.
+Earlier network, configuration or runtime validation errors may have no diagnostic.
+The first six checks stop before preparing that action. No extra discovery or retry occurs.
+For support, share only the stage and diagnostic after review. Full reports may contain
+URLs, arguments, returned values and upstream error text. Run
+`node tests/access.integration.mjs` after setup for synthetic browser controls.
+
 ## Connect two authorized releases
 
 Copy [contract.json](../examples/quote/contract.json). Replace both URLs with your exact network URLs, and map your action, ID and output fields. Follow the [bridge setup](../README.md#check-your-own-staging-releases) and compare the [example handler](../examples/quote/quote.js). Only run against trusted sites you control or have permission to test. Review the allowlist yourself. A site's read declaration cannot guarantee what its implementation does.
