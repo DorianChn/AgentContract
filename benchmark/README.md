@@ -6,7 +6,7 @@ Pick the simplest check that expresses the requirement. To keep the tier fixed, 
 
 ## Run locally
 
-Use the preview.5 source checkout. The benchmark code and its dependencies are excluded from the SDK archive. After [setup](TRIAL.md), run from the repo root with Node 24 and a populated npm cache:
+Use the preview.7 source checkout. The benchmark code and its dependencies are excluded from the SDK archive. After [setup](TRIAL.md), run from the repo root with Node 24 and a populated npm cache:
 
 ```sh
 npm ci --prefix benchmark --offline --ignore-scripts --no-audit --no-fund
@@ -44,3 +44,5 @@ The table above records the original Round 12 results. In this checkout run the 
 This is a targeted correction on a known dataset, not an estimate of unseen error rates. For separate boolean, integer, string and missing-field examples run `npm run literal:check` from the source root. A single direct equality assertion remains sufficient when only one literal matters.
 
 After the benchmark dependency install, run `node benchmark/schema.mjs` from the repository root for strict schema compilation and runtime parity checks.
+
+[Publisher version compatibility in real Chrome](UPSTREAM.md)

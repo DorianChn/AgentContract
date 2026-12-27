@@ -57,3 +57,14 @@ test('a failed read and denied cleanup retain both causes in the CLI and JSON', 
   assert.match(stderr, /manifest fetch 404/);
   assert.ok(stderr.includes(report.error.cleanup));
 });
+
+test('a brief EBUSY during cleanup keeps the real regression', () => {
+  const { stdout } = run('busy-once', 1, 2, ...deadline('shifted'));
+  assert.equal(JSON.parse(stdout).comparison.deltaMs, 28800000);
+});
+
+test('persistent EBUSY reports the file lock without a profile path', () => {
+  const { stdout, stderr } = run('busy-always', 2, 4, ...deadline('normal'));
+  assert.match(JSON.parse(stdout).error.message, /EBUSY.*profile/);
+  assert.doesNotMatch(stdout + stderr, /synthetic-profile-path/);
+});

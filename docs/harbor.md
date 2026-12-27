@@ -1,15 +1,15 @@
-# Preview.6 • two upstream sites in one local run
+# Preview.7 • two upstream sites in one local run
 
 No API key, model, browser extension or account is needed. Bring Git, Node 24.4+ (24.x), npm and Chrome or Chromium. These are **upstream sample websites** running locally. No reservations, cancellations or live business calls are made.
 
 ## Install
 
-For local review, use the supplied `agentcontract-0.2.0-preview.6.tgz` and skip to the second block. **Only after preview.6 is published on sdk-preview**, build the archive from the reviewed commit using the following PowerShell commands. The version guard stops if the branch is still preview.5. Use the checkout ref in the release workflow to pin the build when the branch moves.
+For local review, use the supplied `agentcontract-0.2.0-preview.7.tgz` and skip to the second block. **Only after preview.7 is published on sdk-preview**, build the archive from the reviewed commit using the following PowerShell commands. The version guard stops if the branch is still preview.5. Use the checkout ref in the release workflow to pin the build when the branch moves.
 
 ```powershell
 git clone --single-branch --branch sdk-preview https://github.com/DorianChn/AgentContract.git sdk
 cd sdk
-if ((node -p "require('./package.json').version") -ne '0.2.0-preview.6') { throw 'Wrong SDK version' }
+if ((node -p "require('./package.json').version") -ne '0.2.0-preview.7') { throw 'Wrong SDK version' }
 npm.cmd pack --offline --ignore-scripts --pack-destination ..
 cd ..
 ```
@@ -19,12 +19,12 @@ Start beside the archive in a folder without an existing Node project. Stop on a
 ```powershell
 New-Item -ItemType Directory trial
 cd trial
-npm.cmd install --offline --ignore-scripts --no-audit --no-fund ../agentcontract-0.2.0-preview.6.tgz
+npm.cmd install --offline --ignore-scripts --no-audit --no-fund ../agentcontract-0.2.0-preview.7.tgz
 node node_modules/agentcontract/setup.mjs
 node node_modules/agentcontract/examples/consumer/harbor.mjs
 ```
 
-Or from a preview.6 source checkout, run `npm run setup` and `npm run harbor:check`. The install is offline. Setup downloads the public reference repository with its history unless [preseeded](../benchmark/TRIAL.md). A previous Windows run of the Harbor-only prototype took 118 seconds from local package install to first PASS, including the public clone. Network speed dominates. This is not a timing guarantee for preview.6.
+Or from a preview.7 source checkout, run `npm run setup` and `npm run harbor:check`. The install is offline. Setup downloads the public reference repository with its history unless [preseeded](../benchmark/TRIAL.md). A previous Windows run of the Harbor-only prototype took 118 seconds from local package install to first PASS, including the public clone. Network speed dominates. This is not a timing guarantee for preview.7.
 
 ## What to expect
 

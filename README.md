@@ -1,14 +1,16 @@
-# AgentContract SDK 0.2.0-preview.6
+# AgentContract SDK 0.2.0-preview.7
 
 **A ticket deadline moved from `08:30+08:00` to `08:30Z`. The timestamp is still valid. Sales close eight hours late.**
 
 AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks deadlines, prices and whether a published pickup location disappears. It saves the receipts and gives CI an exit code.
 
-**Release candidate.** [Try two official upstream examples](docs/harbor.md) · [Five-minute trial](benchmark/TRIAL.md) · [Prior release notes](docs/preview-5.md) · [Choosing a check](docs/choosing.md)
+**Local release candidate.** [Try two official upstream examples](docs/harbor.md) · [Five-minute trial](benchmark/TRIAL.md) · [Prior release notes](docs/preview-5.md) · [Choosing a check](docs/choosing.md)
+
+Use the SDK for authorized Open Agentic Web browser reads with matching IDs or a single site-wide record with no parameters. A plain JSON endpoint is insufficient. The [trial card](benchmark/TRIAL.md) covers a local archive. The compatibility matrix in `benchmark/UPSTREAM.md` is an optional source-only test.
 
 ## Five-minute SDK quickstart
 
-Start in the supplied preview.6 source root with Git, Node 24.4+ (24.x), npm and Chrome or Chromium. Confirm the version below before running. No API key, account or npm install is needed. Setup normally downloads the pinned public runtime. For offline setup or a local tarball, use the [trial card](benchmark/TRIAL.md). The public main branch does not contain this candidate.
+Start in the supplied preview.7 source root with Git, Node 24.4+ (24.x), npm and Chrome or Chromium. Confirm the version below before running. No API key, account or npm install is needed. Setup normally downloads the pinned public runtime. For offline setup or a local tarball, use the [trial card](benchmark/TRIAL.md). The public main branch does not contain this candidate.
 
 ```powershell
 node -p "require('./package.json').version"
@@ -16,7 +18,7 @@ npm.cmd run setup
 npm.cmd run sdk:check
 ```
 
-Expect `0.2.0-preview.6`. On Linux use `npm` instead of `npm.cmd`. Setup downloads a pinned runtime from GitHub and verifies it. If browser discovery fails, set `CHROME` to the executable. The example starts two synthetic shipping sites on loopback and reads each through Chrome. Open the printed `runs/quote-*` directory.
+Expect `0.2.0-preview.7`. On Linux use `npm` instead of `npm.cmd`. Setup downloads a pinned runtime from GitHub and verifies it. If browser discovery fails, set `CHROME` to the executable. The example starts two synthetic shipping sites on loopback and reads each through Chrome. Open the printed `runs/quote-*` directory.
 
 | Expected line | What happened | Report |
 | --- | --- | --- |
@@ -40,11 +42,13 @@ Run `npm.cmd run harbor:check` for the remaining four cases on the original Harb
 
 ## Copy the SDK smoke workflow
 
-After the preview.6 pin is public, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
+After the preview.7 pin is public, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
 
 Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts**, **16** and **12** across 27 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels), [written deadlines](docs/sdk.md#written-deadlines), [signed receipts](docs/sdk.md#signed-receipt-compatibility), [bridge policy](docs/sdk.md#bridge-permissions-policy) and [fixed values](docs/sdk.md#fixed-values). The final upstream step runs four more cases and verifies seven receipts. It requires IPv6 loopback port 8083. This tests local sample sites. It does not exercise your app. CLI reports remain at 0.1.0.
 
 ## Hosted demo and earlier release
+
+The remaining sections describe the main project checkout. Workflow, site and test files are source-only. For an installed tarball, use the [trial card](benchmark/TRIAL.md).
 
 [**Try the free demo**](https://agentcontract-judge-79059d8.pages.dev/) · [Run in your repo](#try-it-in-your-github-repo) · [Project CI](https://github.com/DorianChn/AgentContract/actions/workflows/agentcontract.yml) · [Sample results](docs/demo-results.json)
 

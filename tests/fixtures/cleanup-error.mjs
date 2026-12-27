@@ -17,6 +17,10 @@ if (basename(process.argv[1]) === 'cli.mjs' && process.argv.includes('--fixture'
         removed = true;
       }
       console.error('Simulated disposal attempt', ++attempts);
+      if (mode === 'busy-once' && attempts > 1) return;
+      if (mode === 'busy-once' || mode === 'busy-always') {
+        throw Object.assign(Error('EBUSY: unlink synthetic-profile-path'), { code: 'EBUSY', path: 'synthetic-profile-path' });
+      }
       if (mode === 'transient' && attempts > 2) return;
       const code = mode === 'transient' ? 'ENOTEMPTY' : mode;
       throw Object.assign(Error(code + ': simulated profile cleanup failure'), { code });
