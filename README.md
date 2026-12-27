@@ -8,9 +8,28 @@ AgentContract runs the same read against two Open Agentic Web releases in Chrome
 
 Choose **Run equivalent rewrite** for two passes, then **Run real regression** for **+8 h** and **+$1,484.01**. The opening example is recorded. Wait for **Live browser run** and a verdict, then select **Save JSON** under **Run evidence**. No sign-in or API key needed.
 
+## Try the public SDK preview
+
+[Preview.8 source](https://github.com/DorianChn/AgentContract/tree/12c0e9451bb0336893f9b8a9eb9fe01b2bd952ed) lives on a separate branch. For a no-key browser test, start in an empty directory with Git, Node 24.22.1 and Chrome or Chromium.
+
+```sh
+git clone --no-checkout https://github.com/DorianChn/AgentContract.git sdk
+git -C sdk switch --detach 12c0e9451bb0336893f9b8a9eb9fe01b2bd952ed
+cd sdk
+node setup.mjs
+node examples/quote/run.mjs
+```
+
+Expect PASS 0, FAIL 1 and ERROR 2. The example exits 0 when all three match. [Windows and Ubuntu CI](https://github.com/DorianChn/AgentContract/actions/runs/52126555410) passed the separate 31-case package test on both platforms.
+
+Two local exercises use public sample code and synthetic data. They demonstrate compatibility in our own tests. Neither counts as external adoption.
+
+- [Handshake and Harbor Tours](https://github.com/DorianChn/AgentContract/blob/12c0e9451bb0336893f9b8a9eb9fe01b2bd952ed/integrations/README.md) — Removing the policy link kept the strict folder score at 100/100 but failed the browser check.
+- [Ankommen publisher walkthrough](https://github.com/DorianChn/AgentContract/blob/12c0e9451bb0336893f9b8a9eb9fe01b2bd952ed/integrations/ankommen/README.md) — The original configuration was refused. Our explicitly authorized copy passed, then failed when a title became blank.
+
 ## Five-minute local check
 
-No API key or `npm install` needed. Start in an empty directory with Git, Node 24.4+ (24.x) and Chrome or Chromium installed. In Windows PowerShell, use `npm.cmd` in place of `npm`.
+For the main-branch CLI, start in a separate empty directory with Git, Node 24.4+ (24.x) and Chrome or Chromium installed. In Windows PowerShell, use `npm.cmd` in place of `npm`.
 
 ```sh
 git clone https://github.com/DorianChn/AgentContract.git
