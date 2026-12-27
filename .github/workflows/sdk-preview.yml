@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: DorianChn/AgentContract
-          ref: c0ede76619493dde755050b71b7f479689e853bb
+          ref: e0e95c466b38251c032ca8639d65c59872768f38
           path: sdk
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -43,7 +43,7 @@ jobs:
           cp sdk/examples/consumer/{smoke,compat,literal,harbor}.mjs consumer/
           cd consumer
           echo '{"private":true,"type":"module"}' > package.json
-          npm install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.6.tgz
+          npm install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.7.tgz
           node node_modules/agentcontract/setup.mjs
           node smoke.mjs
           node compat.mjs
