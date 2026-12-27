@@ -22,6 +22,7 @@ export function git(...args) {
 }
 
 export function verifyPins() {
+  if (!existsSync(upstream)) throw Error('Missing AgentContract runtime. Run node setup.mjs in the AgentContract package directory or follow benchmark/TRIAL.md for offline setup.');
   assert.equal(git('rev-parse', 'HEAD'), revision, 'Unexpected upstream checkout');
   assert.equal(git('status', '--porcelain', '--untracked-files=all'), '', 'Dirty upstream checkout');
   assert.equal(git('rev-parse', '0.1.0^{commit}'), spec);
