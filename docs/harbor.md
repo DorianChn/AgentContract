@@ -4,10 +4,11 @@ No API key, model, browser extension or account is needed. Bring Git, Node 24.4+
 
 ## Install
 
-For local review, use the supplied `agentcontract-0.2.0-preview.8.tgz` and skip to the second block. **Only after preview.8 is published on sdk-preview**, build the archive from the reviewed commit using the following PowerShell commands. The version guard stops if the branch is still preview.5. Use the checkout ref in the release workflow to pin the build when the branch moves.
+If you already have the reviewed preview.8 archive, skip to the second block. Otherwise build from the pinned public source in PowerShell.
 
 ```powershell
-git clone --single-branch --branch sdk-preview https://github.com/DorianChn/AgentContract.git sdk
+git clone --no-checkout https://github.com/DorianChn/AgentContract.git sdk
+git -C sdk switch --detach 12c0e9451bb0336893f9b8a9eb9fe01b2bd952ed
 cd sdk
 if ((node -p "require('./package.json').version") -ne '0.2.0-preview.8') { throw 'Wrong SDK version' }
 npm.cmd pack --offline --ignore-scripts --pack-destination ..

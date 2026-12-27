@@ -1,9 +1,6 @@
 # Try a local publisher with AgentContract
 
-Preview.8 is a local source candidate. The public
-[preview.5](https://github.com/DorianChn/AgentContract/tree/8c2ad951222cdf49df14677d7615596cd5d3b65f)
-does not include these integrations. Preview.7 was never published. These are
-our own local rehearsals. Neither upstream project has endorsed or adopted them.
+These exercises use the public preview.8 source on loopback. We ran them locally with synthetic data. They do not establish upstream adoption or endorsement.
 
 **Short description for reviewers**
 
@@ -11,7 +8,14 @@ our own local rehearsals. Neither upstream project has endorsed or adopted them.
 
 ## Prepare once
 
-Start in the reviewed source root with Git, Node 24.22.1 and Chrome or Chromium.
+Use Git, Node 24.22.1 and Chrome or Chromium. In an empty directory run
+
+```sh
+git clone --no-checkout https://github.com/DorianChn/AgentContract.git sdk
+git -C sdk switch --detach 12c0e9451bb0336893f9b8a9eb9fe01b2bd952ed
+cd sdk
+```
+
 Run setup once or use the [offline runtime instructions](../benchmark/TRIAL.md).
 Each exercise needs only its own local Git checkout. To obtain sources if
 missing, use the corresponding public clone below. Use new directories.
@@ -68,5 +72,5 @@ only when all four match. Do not use that aggregate exit as a release gate.
 These source exercises and their upstream dependencies are excluded from
 the npm archive. The [standalone workflow](../.github/workflows/sdk-preview.yml)
 tests the installed package with 31 separate cases on its configured platforms.
-Its checkout pin must be public before hosted execution. The package-only
+[Windows and Ubuntu run](https://github.com/DorianChn/AgentContract/actions/runs/52126555410) passed against SDK commit `262ca312`. The two exercises above run separately. The package-only
 [trial](../benchmark/TRIAL.md) works independently.

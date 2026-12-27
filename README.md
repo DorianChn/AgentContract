@@ -4,7 +4,7 @@
 
 AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks deadlines, prices and whether a published pickup location disappears. It saves the receipts and gives CI an exit code.
 
-**Local preview.8 candidate.** The public sdk-preview branch still serves preview.5. Preview.7 was not published. See the [source-only integration guide](integrations/README.md) for Handshake and Ankommen.
+**Public preview.8 source.** See the [source-only integration guide](integrations/README.md) for Handshake and Ankommen.
 
 [Try two official upstream examples](docs/harbor.md) · [Five-minute trial](benchmark/TRIAL.md) · [Prior release notes](docs/preview-5.md) · [Choosing a check](docs/choosing.md)
 
@@ -44,7 +44,7 @@ Run `npm.cmd run harbor:check` for the remaining four cases on the original Harb
 
 ## Copy the SDK smoke workflow
 
-After the preview.8 pin is public, copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
+Copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
 
 Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts**, **16** and **12** across 27 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels), [written deadlines](docs/sdk.md#written-deadlines), [signed receipts](docs/sdk.md#signed-receipt-compatibility), [bridge policy](docs/sdk.md#bridge-permissions-policy) and [fixed values](docs/sdk.md#fixed-values). The final upstream step runs four more cases and verifies seven receipts. It requires IPv6 loopback port 8083. This tests local sample sites. It does not exercise your app. CLI reports remain at 0.1.0.
 
