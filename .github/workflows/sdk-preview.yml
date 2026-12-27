@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: DorianChn/AgentContract
-          ref: 62bcfe8bb7ccefef22dbd51ae40695e7323053cd
+          ref: c0ede76619493dde755050b71b7f479689e853bb
           path: sdk
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -40,14 +40,15 @@ jobs:
           npm --version
           mkdir consumer
           (cd sdk && npm pack --offline --ignore-scripts --pack-destination ../consumer)
-          cp sdk/examples/consumer/{smoke,compat,literal}.mjs consumer/
+          cp sdk/examples/consumer/{smoke,compat,literal,harbor}.mjs consumer/
           cd consumer
           echo '{"private":true,"type":"module"}' > package.json
-          npm install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.5.tgz
+          npm install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.6.tgz
           node node_modules/agentcontract/setup.mjs
           node smoke.mjs
           node compat.mjs
           node literal.mjs
+          node harbor.mjs
           if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-            echo "SDK smoke on $RUNNER_OS passed all 27 synthetic cases (54 receipts). Expected violations and errors were asserted." >> "$GITHUB_STEP_SUMMARY"
+            echo "SDK smoke on $RUNNER_OS passed all 31 local cases (61 successful receipts). Expected violations and errors were asserted." >> "$GITHUB_STEP_SUMMARY"
           fi
