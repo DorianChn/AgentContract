@@ -44,7 +44,9 @@ try {
   const timeout = Number(values['timeout-ms'] ?? '15000');
   if (!baseline || !candidate || !contract) throw Error(usage);
   if (!Number.isInteger(timeout) || timeout < 1 || timeout > 25000) throw Error('timeout-ms must be 1..25000');
-  const source = contract === '-' ? await buffer(process.stdin) : await readFile(pathFromCaller(contract));
+  const source = contract === '-' ? await buffer(process.stdin) : await readFile(pathFromCaller(contract)).catch(error => {
+    throw Error(`${error.code ?? 'IO'}: Cannot read contract. Check --contract and file permissions.`);
+  });
   let rule = JSON.parse(source);
   const v1 = Object.hasOwn(rule, 'version');
   if (v1 && values.fixture) throw Error('Use v1 with explicit publisher URLs without --fixture');
@@ -132,7 +134,10 @@ if (output !== '-') {
   } catch (error) {
     report.status = 'ERROR';
     report.exit = 2;
-    report.error = { stage: 'report', message: error.message, previous: report.error };
+    const message = error.code === 'EEXIST'
+      ? 'EEXIST: Report already exists. Choose a new --json filename.'
+      : `${error.code ?? 'IO'}: Cannot save report. Check --json and directory permissions.`;
+    report.error = { stage: 'report', message, previous: report.error };
     output = '-';
   }
 }

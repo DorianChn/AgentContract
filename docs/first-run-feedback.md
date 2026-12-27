@@ -7,3 +7,9 @@ Optional. Copy the three lines into a reply or issue you choose to send. A succe
 - Observed result (PASS/FAIL/ERROR, exit code or short redacted error) —
 
 Please distinguish running the example from connecting your own authorized read action to CI.
+
+For example, share `ERROR 2 | configuration | ENOENT | reading a synthetic contract`.
+If saving failed, include the stage of `error.previous` if present. A write failure can
+send the full report to stdout. Review a short excerpt manually before sharing.
+Reports can still contain contract values, request IDs, URLs and upstream error text.
+Keep raw JSON and terminal logs private.

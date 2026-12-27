@@ -18,7 +18,13 @@ export const chrome = process.env.CHROME || [
 ].find(file => existsSync(file));
 
 export function git(...args) {
-  return execFileSync('git', ['-C', upstream, ...args], { encoding: 'utf8' }).trim();
+  // Git includes the checkout path in both the thrown message and inherited stderr.
+  try {
+    return execFileSync('git', ['-C', upstream, ...args], { encoding: 'utf8', stdio: 'pipe' }).trim();
+  } catch (error) {
+    if (error.code === 'ENOENT') throw Error('Git executable missing. Check PATH and retry setup.');
+    throw Error(`Git ${args[0]} failed (${error.code ?? error.status}). Check runtime checkout access, tags and history. See benchmark/TRIAL.md.`);
+  }
 }
 
 export function verifyPins() {
