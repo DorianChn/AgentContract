@@ -41,22 +41,24 @@ export const { direct: runContract, createQueue: createContractQueue } = dispatc
 
 // Each child owns its caller socket, browser process, profile and report.
 function prepare(input, { baseline, candidate, timeoutMs = 15000,
-  callerPort, onCaller, signal }) {
+  callerPort, callerIPv6 = false, onCaller, signal }) {
   const rule = validateContract(input);
   if (typeof baseline !== 'string' || typeof candidate !== 'string' || !Number.isInteger(timeoutMs))
     throw TypeError('Expected network strings and an integer timeoutMs');
   if (onCaller !== undefined && typeof onCaller !== 'function') throw TypeError('Expected onCaller function');
   if (signal !== undefined && !(signal instanceof AbortSignal)) throw TypeError('Expected AbortSignal');
+  if (typeof callerIPv6 !== 'boolean') throw TypeError('Expected boolean callerIPv6');
   const port = callerPort ?? (onCaller ? 0 : undefined);
   if (port !== undefined && (!Number.isInteger(port) || port < 0 || port > 65535))
     throw RangeError('Expected callerPort 0..65535');
-  return { rule, baseline, candidate, timeoutMs, port, onCaller, signal };
+  return { rule, baseline, candidate, timeoutMs, port, callerIPv6, onCaller, signal };
 }
 
-async function execute({ rule, baseline, candidate, timeoutMs, port, onCaller, signal }) {
+async function execute({ rule, baseline, candidate, timeoutMs, port, callerIPv6, onCaller, signal }) {
   const child = spawn(process.execPath, [
     fileURLToPath(new URL('./cli.mjs', import.meta.url)), '--contract', '-',
     '--baseline=' + baseline, '--candidate=' + candidate, '--timeout-ms=' + timeoutMs, '--json', '-',
+    ...(callerIPv6 ? ['--caller-ipv6'] : []),
     ...(port === undefined ? [] : ['--caller-port=' + port])
   ], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore', 'ipc'],
     env: { ...process.env, AGENTCONTRACT_SDK: '1' } });

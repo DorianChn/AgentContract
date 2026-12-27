@@ -65,7 +65,7 @@ try {
 
 The [Draft 7 schema](../contract.schema.json) supports editor validation. Runtime checks also enforce canonical URL spelling and prevent field overlap within a check. Use plain JSON data only. Unknown properties, versions and relations are rejected. No expressions, callbacks or nested field paths are supported.
 
-- One `get_` action with a letter after the prefix. Names start with an ASCII letter and contain up to 64 letters, digits or underscores in total. Field names exclude `constructor` and `prototype`. Normally both results must echo the designated nonblank string ID in `args`. For an authorized site-wide read with no input, explicitly set `singleton: true` and `args: {}`, omit `idField` and expect two object results. See [Harbor Tours](harbor.md).
+- One `get_` action with a letter after the prefix. Names start with an ASCII letter and contain up to 64 letters, digits or underscores in total. Field names exclude `constructor` and `prototype`. Normally both results must echo the designated nonblank string ID in `args`. For an authorized site-wide read with no input, explicitly set `singleton: true` and `args: {}`, omit `idField` and expect two object results. Both authorized URLs must end in the same network name, which must match each discovered network. Both actions must declare a closed empty object input schema without optional parameters. The offline comparator sees results only, so it cannot verify live metadata. See [the upstream walkthrough](harbor.md).
 - At least two distinct canonical networks. Use HTTPS or HTTP on localhost or 127.0.0.1. No credentials, query or fragment. Neither target may share the caller origin. Only approved read actions exposed on the bridge and front agent are eligible.
 - Supply 1–32 checks. `same-instant` requires whole seconds and an explicit offset or Z. `same-price` accepts cent or dollar, converts to exact integer cents and rejects fractional cents. Prefer decimal strings to avoid prior JSON number rounding. `preserve-nonblank` requires a nonblank baseline. Missing, empty and whitespace-only candidates fail. Null and wrong types are errors. A different nonblank string passes.
 
@@ -177,7 +177,7 @@ export async function checkReleases(jobs) {
 
 ## Local package
 
-From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.6-local.15.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
+From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.6.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
 
 ## Signed receipt compatibility
 
@@ -234,3 +234,5 @@ Only an own, flat field is allowed. Use the usual v1 field names, excluding the 
 A missing candidate has `actual.state = "missing"`. A present one includes `actual.value`, including explicit null. A comparison error stops the entire comparison, even if another check failed. A publisher may reject invalid output earlier in the runtime, which is also ERROR. Only assert public test values because reports contain the contract and responses.
 
 Run `npm run literal:check` after setup. It uses two local synthetic publishers and checks strings, booleans, integers, absence, an inconsistent baseline and simultaneous drift. The null and unsupported-type cases use offline SDK tests because these quote fixtures declare typed fields.
+
+Use `callerIPv6: true` with `callerPort` (CLI `--caller-ipv6 --caller-port 8083`) only for an explicitly permitted IPv6 loopback caller. The default remains IPv4. This does not change the publisher URL allowlist.

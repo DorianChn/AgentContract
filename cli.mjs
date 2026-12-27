@@ -13,7 +13,7 @@ import { callerFiles, cliOrigin, serve, json } from './lib/files.mjs';
 import { startFixture } from './lib/fixture.mjs';
 import { withChrome, readTarget } from './lib/browser.mjs';
 
-const usage = 'node cli.mjs --baseline URL --candidate URL --contract FILE|- [--json FILE|-] [--timeout-ms 15000] [--fixture | --caller-port 0..65535]';
+const usage = 'node cli.mjs --baseline URL --candidate URL --contract FILE|- [--json FILE|-] [--timeout-ms 15000] [--fixture | --caller-port 0..65535 --caller-ipv6]';
 const cwd = process.cwd();
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const report = { version: '0.1.0', runId: randomUUID(), startedUTC: new Date().toISOString(),
@@ -25,20 +25,20 @@ const pathFromCaller = file => resolve(cwd, file);
 
 try {
   const { values } = parseArgs({ options: { baseline: type, candidate: type, contract: type,
-    fixture: { type: 'boolean' }, 'caller-port': type, json: type, 'timeout-ms': type, help: { type: 'boolean' } } });
+    fixture: { type: 'boolean' }, 'caller-port': type, 'caller-ipv6': { type: 'boolean' }, json: type, 'timeout-ms': type, help: { type: 'boolean' } } });
   if (values.help) {
     console.log(usage + '\nUse only authorized read-only networks. 0 pass, 1 violation, 2 error.');
     console.log('--fixture serves the built-in local store and caller on isolated loopback ports.');
-    console.log('--caller-port sets a registered loopback port, or 0 for OS assignment. Default 43174.');
+    console.log('--caller-port sets a registered loopback port, or 0 for OS assignment. Default 43174. Use --caller-ipv6 for ::1.');
     process.exit(0);
   }
   if (values.json) output = values.json === '-' ? '-' : pathFromCaller(values.json);
   const { contract } = values;
   const port = values['caller-port'] ?? new URL(cliOrigin).port;
   if (!/^(0|[1-9][0-9]{0,4})$/.test(port) || Number(port) > 65535 ||
-      (values.fixture && values['caller-port'] !== undefined))
-    throw Error('Use caller-port 0..65535 without --fixture');
-  let caller = 'http://127.0.0.1:' + port;
+      (values.fixture && (values['caller-port'] !== undefined || values['caller-ipv6'])))
+    throw Error('Use loopback caller options (port 0..65535) without --fixture');
+  let caller = (values['caller-ipv6'] ? 'http://[::1]:' : 'http://127.0.0.1:') + port;
   report.caller = caller;
   let { baseline, candidate } = values;
   const timeout = Number(values['timeout-ms'] ?? '15000');

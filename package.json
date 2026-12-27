@@ -1,6 +1,6 @@
 {
   "name": "agentcontract",
-  "version": "0.2.0-preview.6-local.15",
+  "version": "0.2.0-preview.6",
   "private": true,
   "license": "MIT",
   "files": [

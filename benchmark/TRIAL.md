@@ -1,17 +1,17 @@
-# Five-minute trial • AgentContract 0.2.0-preview.5
+# Five-minute trial • AgentContract 0.2.0-preview.6
 
-Use a supplied preview.5 checkout or the reviewed tarball. No npm registry release is assumed. You need Git, Node 24.4+ (24.x), npm and installed Chrome or Chromium. This example uses two temporary loopback sites, no model, login, API key or deployment. On Linux use `npm` for `npm.cmd`. Stop if a command fails.
+Use a supplied preview.6 checkout or the reviewed tarball. No npm registry release is assumed. You need Git, Node 24.4+ (24.x), npm and installed Chrome or Chromium. This example uses two temporary loopback sites, no model, login, API key or deployment. On Linux use `npm` for `npm.cmd`. Stop if a command fails.
 
 **Source:** open a terminal in the supplied source root. Skip to setup.
 
 **Tarball:** in an empty folder with the reviewed archive, run the following. Confirm the archive digest against the reviewer's manifest before installing. Ignore source-only links to workflows, benchmarks and tests in the bundled README.
 
 ```powershell
-npm.cmd install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.5.tgz
+npm.cmd install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.6.tgz
 cd node_modules/agentcontract
 ```
 
-**Setup:** check the package first. Expect `agentcontract 0.2.0-preview.5`.
+**Setup:** check the package first. Expect `agentcontract 0.2.0-preview.6`.
 
 ```powershell
 node -p "const p=require('./package.json'); p.name+' '+p.version"
@@ -38,3 +38,5 @@ If Chrome discovery fails, set `CHROME` to its executable. Reinstalling can disc
 - [ ] The literal trial reports 12 receipts. Inspect `case.json` for VALUE_CHANGED and `absent.json` for FIELD_MISSING.
 
 Both self-tests exit 0 when expected outcomes match. For a release gate propagate the individual CLI code. No feedback is sent automatically. See the [selection guide](../docs/choosing.md) for optional trial questions.
+
+For the two optional upstream examples, see [Harbor Tours and Guesthouse](../docs/harbor.md). They require the exact free IPv6 loopback origin `http://[::1]:8083`.

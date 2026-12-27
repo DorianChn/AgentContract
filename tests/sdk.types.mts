@@ -56,3 +56,8 @@ export const harbor: Contract = {
   authorizedNetworks: ['http://127.0.0.1:8101/marrow_point_harbor_tours', 'http://127.0.0.1:8102/marrow_point_harbor_tours'],
   checks: [{ relation: 'fixed-value', field: 'harborDuesPerPassenger', expected: '$1.50' }]
 };
+
+// @ts-expect-error A singleton cannot carry an item argument.
+const badSingleton: Contract = { ...harbor, singleton: true, args: { sku: 'box-9' } };
+// @ts-expect-error Even an empty arguments object cannot be paired with idField.
+const badSingletonID: Contract = { ...harbor, singleton: true, args: {}, idField: 'id' };

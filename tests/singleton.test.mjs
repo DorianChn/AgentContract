@@ -1,3 +1,5 @@
+import { readPlan } from '../lib/rules.mjs';
+import { authorizeV1 } from '../lib/v1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compareResults, validateContract } from 'agentcontract';
@@ -20,4 +22,35 @@ test('singleton cannot disable ID checks on parameterized reads', () => {
     assert.throws(() => validateContract({ ...rule, ...change }));
   assert.throws(() => validateContract({ ...template, args: {} }));
   assert.throws(() => compareResults(template, template.args, { sku: 'box-8' }), /ID mismatch/);
+});
+
+const [left, right] = rule.authorizedNetworks;
+const caller = 'http://127.0.0.1:43174';
+test('singleton requires both authorized URLs to identify the same network name', () => {
+  const other = right + '_other';
+  authorizeV1(rule, left, right, caller);
+  assert.throws(() => authorizeV1(rule, left, other, caller));
+  assert.throws(() => authorizeV1({ ...rule, authorizedNetworks: [left, other] }, left, other, caller));
+  assert.throws(() => authorizeV1(rule, left, left, caller));
+  assert.throws(() => authorizeV1(rule, left, right, new URL(left).origin));
+});
+
+test('singleton rejects even optional parameters and mismatched network before preparation', () => {
+  const tool = 'website_' + rule.action;
+  const peer = { base: new URL(left).origin, network: { name: 'quotes', findFrontMan: () => 'front',
+    getAgentSpec: () => ({ tools: [tool], toolbox: tool }) }, manifest: { actions: { agentTools: [rule.action] } } };
+  const schema = { type: 'object', properties: {}, additionalProperties: false };
+  const entry = { ref: left + '#' + rule.action, effect: 'read', availability: 'bridge', inputSchema: schema };
+  let calls = 0;
+  const prepare = patch => readPlan({ actions: {
+    catalog: () => [{ ...entry, ...patch }], prepare() { calls++; }
+  } }, peer, left, rule);
+  prepare({});
+  for (const patch of [{ effect: 'write' }, { availability: 'local-only' }, { ref: left + '#get_other' },
+    { inputSchema: undefined }, { inputSchema: { ...schema, additionalProperties: true } },
+    { inputSchema: { ...schema, properties: { sku: { type: 'string' } } } }])
+    assert.throws(() => prepare(patch));
+  peer.network.name = 'other';
+  assert.throws(() => prepare({}));
+  assert.equal(calls, 1);
 });

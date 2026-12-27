@@ -14,16 +14,15 @@ export type Check =
   | { relation: 'same-instant' | 'same-date' | 'preserve-nonblank', field: string }
   | { relation: 'same-price', amountField: string, unitField: string, currencyField?: string };
 
-export interface Contract {
+export type Contract = {
   version: 1;
   action: `get_${string}`;
-  /** Only for a single site-wide read with args: {} and no idField. */
-  singleton?: true;
-  idField?: string;
-  args: Record<string, string | number | boolean>;
   authorizedNetworks: readonly string[];
   checks: readonly Check[];
-}
+} & (
+  | { singleton: true, args: Record<string, never>, idField?: never }
+  | { singleton?: never, args: Record<string, string | number | boolean>, idField?: string }
+);
 
 export type Verdict = 'PASS' | 'FAIL';
 type Money = { amount: string | number, unit: 'cent' | 'dollar', currency?: string };
@@ -68,7 +67,7 @@ export function compareResults(contract: Contract, baseline: unknown, candidate:
 export const maxConcurrency: 4;
 export interface RunOptions {
   baseline: string, candidate: string, timeoutMs?: number;
-  callerPort?: number; signal?: AbortSignal; onCaller?: (origin: string) => () => void | Promise<void>;
+  callerIPv6?: boolean; callerPort?: number; signal?: AbortSignal; onCaller?: (origin: string) => () => void | Promise<void>;
 }
 export function runContract(contract: Contract, options: RunOptions): Promise<Report>;
 export type QueueCode = 'OK' | 'VIOLATION' | 'QUEUE_FULL' | 'QUEUE_CLOSED' | 'QUEUE_TIMEOUT'
