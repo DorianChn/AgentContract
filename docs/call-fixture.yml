@@ -1,0 +1,17 @@
+name: AgentContract trial
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Synthetic release
+        type: choice
+        required: true
+        default: equivalent
+        options: [equivalent, normal, shifted, unavailable]
+permissions:
+  contents: read
+jobs:
+  trial:
+    uses: DorianChn/AgentContract/.github/workflows/fixture-gate.yml@1340099d40b0eb166b05057b1d202461f3919719
+    with:
+      candidate: ${{ inputs.candidate }}

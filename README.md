@@ -6,7 +6,7 @@ AgentContract runs the same read against two Open Agentic Web releases in Chrome
 
 **Public preview.8 source.** See the [source-only integration guide](integrations/README.md) for Handshake and Ankommen.
 
-[Try two official upstream examples](docs/harbor.md) · [Five-minute trial](benchmark/TRIAL.md) · [Prior release notes](docs/preview-5.md) · [Choosing a check](docs/choosing.md)
+[Try the 17-line CI gate](#try-it-in-your-github-repo) · [Try two official upstream examples](docs/harbor.md) · [Five-minute trial](benchmark/TRIAL.md) · [Prior release notes](docs/preview-5.md) · [Choosing a check](docs/choosing.md)
 
 Use the SDK for authorized Open Agentic Web browser reads with matching IDs or a single site-wide record with no parameters. A plain JSON endpoint is insufficient. The [trial card](benchmark/TRIAL.md) covers a local archive. The compatibility matrix in `benchmark/UPSTREAM.md` is an optional source-only test.
 
@@ -80,13 +80,13 @@ Setup fetches the pinned upstream repository into `.local/reference`. If browser
 
 ## Try it in your GitHub repo
 
-Use this earlier workflow for a time and price gate. For the preview use the [SDK smoke workflow](#copy-the-sdk-smoke-workflow).
+Test two synthetic releases on an Ubuntu runner. The [17-line caller](docs/call-fixture.yml) checks deadlines and prices without checking out your application. No Node project or custom secrets are required.
 
-1. In a public test repo where you have write access and Actions is enabled, copy [this workflow](docs/agentcontract.yml) to `.github/workflows/agentcontract-trial.yml`. Commit it to the [default branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
-2. Choose **Actions → AgentContract trial → Run workflow**. Leave `equivalent` selected and run it. Open **contracts → Gate the selected candidate** to see both verdicts.
-3. Run it again with `shifted` to see a regression block the job. Use `unavailable` to see how a failed read differs.
+1. In a test repo with Actions enabled and write access, copy the caller into a new `.github/workflows/agentcontract-trial.yml` on the [default branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+2. Choose **Actions > AgentContract trial > Run workflow**. Keep `equivalent`. Open the contracts job and expand **Verify runtime and run the selected gate** for both verdicts.
+3. Choose `shifted` to see a regression block the job or `unavailable` for a failed read. Both runs should be red. [Compare the four recorded jobs](docs/fixture-gate.md).
 
-The standalone trial checks deadlines and prices only. It checks out [AgentContract at bd9b687](https://github.com/DorianChn/AgentContract/tree/bd9b6875744f57fa7c8539490d357d4e98ec90cd) into `agentcontract/`. It runs against synthetic sites on the runner and leaves JSON reports there for the duration of the job. Your repo needs no Node project, secrets or deployment. To test your application, [connect your own staging releases](#check-your-own-staging-releases).
+Prefer an inline workflow? Use the [standalone template](docs/agentcontract.yml) instead. To test the preview package, use [SDK smoke](#copy-the-sdk-smoke-workflow). For your own sites, see [authorized staging releases](#check-your-own-staging-releases).
 
 ### Expected gate results
 
