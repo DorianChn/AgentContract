@@ -143,16 +143,7 @@ Unversioned contracts support the Open Agentic Web browser bridge with `get_dead
 2. Use canonical HTTPS network URLs or loopback HTTP, ending in the network name. Allow the CLI caller `http://127.0.0.1:43174` in your staging site's CORS, frame policy and bridge caller list. Only the hosted demo caller can invoke the fixture actions. The static build exposes the network descriptions, manifests and links for cross-origin discovery.
 3. Expose the action through `actions.agentTools` and the front agent's matching `website_` toolbox. Set its effect to `read` and its availability to `bridge`. See the [fixture handlers](fixtures/store-actions.js) and [publisher setup](lib/store.mjs). Replace both URLs and the contract file in the command above.
 
-For CI, add a second checkout of your repository before the trial's last step. This puts your contract in `app/` alongside the tool in `agentcontract/`.
-
-```yaml
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          path: app
-          persist-credentials: false
-```
-
-Replace the last step with the [single-contract command](#run-a-single-contract) without `--fixture`, using your two authorized staging URLs and `--contract ../app/contracts/price.json`. Omit `--json -` to save the report locally. Use non-sensitive test data. Logs include URLs, IDs and values, and a report write error sends the JSON to stdout.
+For your own CI, use the [staging workflow](docs/staging.yml) and [setup guide](docs/staging.md). It runs the preview.8 CLI with your reviewed contract and two explicit network URLs. The fixture trial pins an earlier CLI that rejects v1 contracts.
 
 ## Verify or integrate
 

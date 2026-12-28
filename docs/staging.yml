@@ -1,0 +1,66 @@
+name: AgentContract staging
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: app
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /contracts/staging.json
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: DorianChn/AgentContract
+          ref: 3ae1641338ef752438d2f2b499591ccd7a66dc62
+          path: sdk
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - run: node sdk/setup.mjs
+      - name: Compare approved staging releases
+        shell: bash
+        env:
+          # Set both reviewed network URLs here and independently in the contract.
+          BASELINE: ''
+          CANDIDATE: ''
+        run: |
+          node --input-type=module <<'NODE'
+          import { spawnSync } from 'node:child_process';
+          import { appendFileSync } from 'node:fs';
+          const { BASELINE, CANDIDATE, GITHUB_STEP_SUMMARY } = process.env;
+          let exit = 2, detail = 'check URLs, contract and runtime';
+          try {
+            const run = spawnSync(process.execPath, ['sdk/cli.mjs',
+              '--baseline=' + BASELINE, '--candidate=' + CANDIDATE,
+              '--contract', 'app/contracts/staging.json', '--json', '-'],
+              { encoding: 'utf8', timeout: 90000, maxBuffer: 4194304 });
+            const report = JSON.parse(run.stdout);
+            if (run.error || run.status !== report.exit || ![0, 1, 2].includes(run.status) ||
+                report.status !== ['PASS', 'FAIL', 'ERROR'][run.status]) throw Error();
+            const stage = report.error?.stage;
+            if (run.status === 2) {
+              if (['configuration', 'runtime', 'baseline', 'candidate', 'comparison'].includes(stage))
+                detail = 'check ' + stage;
+            } else {
+              const checks = report.comparison.checks ?? [report.comparison];
+              detail = 'failed checks ' + checks.filter(c => c.verdict === 'FAIL').length + '/' + checks.length;
+            }
+            exit = run.status;
+          } catch { /* Keep raw output out of logs, including malformed reports. */ }
+          const line = 'AgentContract ' + ['PASS', 'FAIL', 'ERROR'][exit] + ' exit ' + exit + ' | ' + detail;
+          console.log(line);
+          if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, line + '\n');
+          process.exitCode = exit;
+          NODE
