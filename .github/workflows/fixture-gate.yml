@@ -1,0 +1,48 @@
+name: AgentContract fixture gate
+on:
+  workflow_call:
+    inputs:
+      candidate:
+        type: string
+        default: equivalent
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Validate the fixture before checkout
+        shell: bash
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          case "$CANDIDATE" in
+            normal|equivalent|shifted|unavailable) ;;
+            *) echo "Expected normal, equivalent, shifted or unavailable" >&2; exit 2 ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: DorianChn/AgentContract
+          ref: bd9b6875744f57fa7c8539490d357d4e98ec90cd
+          path: agentcontract
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - name: Verify runtime and run the selected gate
+        shell: bash
+        working-directory: agentcontract
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+            export CHROME
+          fi
+          node setup.mjs
+          npm run gate -- "$CANDIDATE"
