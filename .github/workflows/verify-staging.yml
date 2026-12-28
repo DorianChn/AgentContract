@@ -1,0 +1,42 @@
+name: Staging template verification (three expected failures)
+on:
+  push:
+    branches: [verify/staging-be5d710-r35]
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    if: github.repository == 'DorianChn/AgentContract' && github.event.created == true
+    name: ${{ matrix.scenario }}
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [normal, blank, unavailable, denied]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: app
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/staging.yml
+            /.github/stage35/
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: DorianChn/AgentContract
+          ref: 3ae1641338ef752438d2f2b499591ccd7a66dc62
+          path: sdk
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - run: node sdk/setup.mjs
+      - name: Run the reviewed staging step against local publishers
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: node app/.github/stage35/run.mjs "$SCENARIO"
