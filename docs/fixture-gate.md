@@ -2,7 +2,7 @@
 
 **Local candidate.** GitHub cannot resolve the new workflow until its exact commit is public. The [existing standalone template](agentcontract.yml) remains available.
 
-After publication, copy [call-fixture.yml](call-fixture.yml) to `.github/workflows/agentcontract-trial.yml` on the default branch of a test repository with Actions enabled. Choose **Actions → AgentContract trial → Run workflow**. Use the standard Ubuntu runner only where your plan covers it.
+After publication, copy [call-fixture.yml](call-fixture.yml) to `.github/workflows/agentcontract-trial.yml` on the default branch of a test repository with Actions enabled. Choose **Actions > AgentContract trial > Run workflow**. Use the standard Ubuntu runner only where your plan covers it.
 
 | Selection | Expected gate result |
 | --- | --- |

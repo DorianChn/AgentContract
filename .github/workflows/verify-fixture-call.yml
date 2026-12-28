@@ -1,0 +1,23 @@
+name: Verify fixture calls (two expected failures)
+on:
+  push:
+    branches: [verify/fixture-gate-1340099-r32]
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    if: github.repository == 'DorianChn/AgentContract' && github.event.created == true
+    name: ${{ matrix.candidate }} (expect exit ${{ matrix.expected }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { candidate: normal, expected: 0 }
+          - { candidate: equivalent, expected: 0 }
+          - { candidate: shifted, expected: 1 }
+          - { candidate: unavailable, expected: 2 }
+    uses: DorianChn/AgentContract/.github/workflows/fixture-gate.yml@1340099d40b0eb166b05057b1d202461f3919719
+    with:
+      candidate: ${{ matrix.candidate }}
