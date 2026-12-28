@@ -29,6 +29,21 @@ Replace both placeholders before running. Each URL ends in the network name. The
 
 The gate reports only counts or a fixed stage. Raw CLI output stays in process memory. No report is uploaded. A malformed report, a child timeout (90 seconds) or a captured stream over 4 MiB stops the gate with 2. The workflow requires the pinned SDK and runtime downloads even if the application has no dependencies.
 
+## Hosted check on synthetic sites
+
+[Ubuntu run 52293006050](https://github.com/DorianChn/AgentContract/actions/runs/52293006050) used the same gate shell and SDK pin in a dedicated push matrix on our own temporary loopback sites. All four jobs completed setup. The run shows **failure** because three cases deliberately returned nonzero exits.
+
+| Case | Result | Reads (baseline / candidate / excluded) |
+| --- | --- | --- |
+| [Unchanged lane](https://github.com/DorianChn/AgentContract/actions/runs/52293006050/job/161720893838) | PASS 0 | 1 / 1 / 0 |
+| [Blank lane](https://github.com/DorianChn/AgentContract/actions/runs/52293006050/job/161720893766) | FAIL 1 | 1 / 1 / 0 |
+| [Candidate unavailable](https://github.com/DorianChn/AgentContract/actions/runs/52293006050/job/161720893807) | ERROR 2 | 1 / 0 / 0 |
+| [URL outside the contract](https://github.com/DorianChn/AgentContract/actions/runs/52293006050/job/161720893417) | ERROR 2 | 0 / 0 / 0 |
+
+Counts refer to business reads. The matrix did not exercise manual dispatch on an independent application's default branch or establish external adoption.
+
+## Inspect a private local report
+
 For detailed evidence, run locally in the application root with Git, Node 24.22.1 and Chrome. Start with a new sdk directory. Set BASELINE and CANDIDATE in Bash to the same approved URLs first.
 
 ```bash
