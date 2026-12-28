@@ -80,6 +80,8 @@ Setup fetches the pinned upstream repository into `.local/reference`. If browser
 
 ## Try it in your GitHub repo
 
+[Reusable fixture gate](docs/fixture-gate.md) is a local candidate pending publication. The standalone steps below work today.
+
 Use this earlier workflow for a time and price gate. For the preview use the [SDK smoke workflow](#copy-the-sdk-smoke-workflow).
 
 1. In a public test repo where you have write access and Actions is enabled, copy [this workflow](docs/agentcontract.yml) to `.github/workflows/agentcontract-trial.yml`. Commit it to the [default branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
