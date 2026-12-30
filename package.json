@@ -19,6 +19,7 @@
     "./contract.schema.json": "./contract.schema.json"
   },
   "scripts": {
+    "pack:verify": "node scripts/verify-pack.mjs",
     "soak": "node scripts/soak.mjs",
     "queue:check": "node tests/queue.integration.mjs",
     "parallel:check": "node tests/parallel.integration.mjs",

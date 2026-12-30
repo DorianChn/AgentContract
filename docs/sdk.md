@@ -201,6 +201,14 @@ export async function checkReleases(jobs) {
 
 ## Local package
 
+### Verify the current source commit
+
+From a clean source checkout with Git, Node 24.4+ (24.x) and npm, run `npm run --silent pack:verify` (Windows PowerShell: `npm.cmd run --silent pack:verify`). Save stdout outside the checkout, for example `> ../pack-report.json`. Trust the JSON only on exit 0. Dirty or untracked files stop verification.
+
+This packs the working tree offline, installs in a disposable consumer with lifecycle scripts disabled, compares each installed package file to the captured Git commit and runs the installed-file checker. The JSON records the commit, tree, tool versions, archive SHA-256 and per-file SHA-256. Compare tarballs under the same toolchain. The archive is temporary. No Chrome or runtime download is needed. This checks packaging only. The consumer workflow tests its separately pinned revision.
+
+### Keep a local archive
+
 From the source root, use a new directory for the archive and its consumer. These commands check the installed files before runtime setup. On Windows PowerShell use `npm.cmd` for `npm`.
 
 ```sh
