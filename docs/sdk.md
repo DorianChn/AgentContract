@@ -141,7 +141,7 @@ Missing fields, blank text, timestamps, impossible dates, a contradictory baseli
 
 ## Concurrent runs and cancellation
 
-Run `npm run parallel:check` from a source checkout for two batches of four isolated browsers. See [the test](../tests/parallel.integration.mjs) and [shipping example](../examples/quote/run.mjs) for working publishers.
+Run `npm run parallel:check` from a source checkout for two batches of four isolated browsers. See [the test](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/tests/parallel.integration.mjs) and [shipping example](../examples/quote/run.mjs) for working publishers.
 
 ```js
 // Each job has its own pair of controlled publishers.
@@ -201,7 +201,20 @@ export async function checkReleases(jobs) {
 
 ## Local package
 
-From the checkout, run `npm pack --offline`. In a clean consumer directory run `npm install --offline --ignore-scripts ../agentcontract-0.2.0-preview.8.tgz`. Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
+From the source root, use a new directory for the archive and its consumer. These commands check the installed files before runtime setup. On Windows PowerShell use `npm.cmd` for `npm`.
+
+```sh
+mkdir trial
+npm pack --offline --ignore-scripts --pack-destination trial
+cd trial
+node -e "require('node:fs').writeFileSync('package.json', JSON.stringify({private:true,type:'module'}), {flag:'wx'})"
+npm install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.8.tgz
+node ../scripts/check-installed.mjs node_modules/agentcontract
+```
+
+The checker lives in the source checkout. If you only have the archive, follow the [trial card](../benchmark/TRIAL.md).
+
+ Import `agentcontract` from ESM or use the installed agentcontract binary. The tarball includes SDK, CLI, fixtures and notices. Live reads still require Chrome and the pinned Git checkout under the installed package. Run `node node_modules/agentcontract/setup.mjs` with network access or preseed its `.local/reference` from a verified local copy before running setup. Reinstallation may discard that cache. Offline comparisons require neither Chrome nor the checkout.
 
 ## Signed receipt compatibility
 

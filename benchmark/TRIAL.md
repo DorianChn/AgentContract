@@ -4,7 +4,7 @@ Use a supplied preview.8 checkout or the reviewed tarball. No npm registry relea
 
 **Source:** open a terminal in the supplied source root. Skip to setup.
 
-**Tarball:** in an empty folder outside any other Node project with the reviewed archive, run the following. Confirm the archive digest against the reviewer's manifest before installing. Ignore source-only links to workflows, benchmarks and tests in the bundled README.
+**Tarball:** in an empty folder outside any other Node project with the reviewed archive, run the following. Confirm the archive digest against the reviewer's manifest before installing. Source-only references open the pinned GitHub snapshot. The local trial does not need those links.
 
 ```powershell
 node -e "require('node:fs').writeFileSync('package.json', JSON.stringify({private:true,type:'module'}), {flag:'wx'})"

@@ -4,7 +4,7 @@
 
 AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks deadlines, prices and whether a published pickup location disappears. It saves the receipts and gives CI an exit code.
 
-**Public preview.8 source.** See the [source-only integration guide](integrations/README.md) for Handshake and Ankommen.
+**Public preview.8 source.** See the [source-only integration guide](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/integrations/README.md) for Handshake and Ankommen.
 
 [Try the 17-line CI gate](#try-it-in-your-github-repo) · [Try two official upstream examples](docs/harbor.md) · [Five-minute trial](benchmark/TRIAL.md) · [Prior release notes](docs/preview-5.md) · [Choosing a check](docs/choosing.md)
 
@@ -44,7 +44,7 @@ Run `npm.cmd run harbor:check` for the remaining four cases on the original Harb
 
 ## Copy the SDK smoke workflow
 
-Copy [sdk-preview.yml](.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
+Copy [sdk-preview.yml](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
 
 Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts**, **16** and **12** across 27 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels), [written deadlines](docs/sdk.md#written-deadlines), [signed receipts](docs/sdk.md#signed-receipt-compatibility), [bridge policy](docs/sdk.md#bridge-permissions-policy) and [fixed values](docs/sdk.md#fixed-values). The final upstream step runs four more cases and verifies seven receipts. It requires IPv6 loopback port 8083. This tests local sample sites. It does not exercise your app. CLI reports remain at 0.1.0.
 
@@ -52,7 +52,7 @@ Each job checks out only the pinned SDK, packs it and installs it offline in an 
 
 The remaining sections describe the main project checkout. Workflow, site and test files are source-only. For an installed tarball, use the [trial card](benchmark/TRIAL.md).
 
-[**Try the free demo**](https://agentcontract-judge-79059d8.pages.dev/) · [Run in your repo](#try-it-in-your-github-repo) · [Project CI](https://github.com/DorianChn/AgentContract/actions/workflows/agentcontract.yml) · [Sample results](docs/demo-results.json)
+[**Try the free demo**](https://agentcontract-judge-79059d8.pages.dev/) · [Run in your repo](#try-it-in-your-github-repo) · [Project CI](https://github.com/DorianChn/AgentContract/actions/workflows/agentcontract.yml) · [Sample results](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/demo-results.json)
 
 Choose **Run equivalent rewrite** for two passes, then **Run real regression** for **+8 h** and **+$1,484.01**. The opening example is recorded. Wait for **Live browser run** and a verdict, then select **Save JSON** under **Run evidence**. No sign-in or API key needed.
 
@@ -61,7 +61,7 @@ Choose **Run equivalent rewrite** for two passes, then **Run real regression** f
 Run `npm run quote:check` to check [calendar dates, multi-argument reads and currency changes](docs/sdk.md#calendar-dates-request-parameters-and-currency) in Chrome.
 
 For larger batches, use the [bounded FIFO queue](docs/sdk.md#bounded-queue). Run `npm run queue:check` to exercise cancellation, overload and browser cleanup on loopback.
-Run `npm run soak` for six loopback jobs or use the [endurance and process measurement guide](docs/soak.md) for longer runs.
+Run `npm run soak` for six loopback jobs or use the [endurance and process measurement guide](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/soak.md) for longer runs.
 
 ## Main branch local check (time and price)
 
@@ -80,13 +80,13 @@ Setup fetches the pinned upstream repository into `.local/reference`. If browser
 
 ## Try it in your GitHub repo
 
-Test two synthetic releases on an Ubuntu runner. The [17-line caller](docs/call-fixture.yml) checks deadlines and prices without checking out your application. No Node project or custom secrets are required.
+Test two synthetic releases on an Ubuntu runner. The [17-line caller](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/call-fixture.yml) checks deadlines and prices without checking out your application. No Node project or custom secrets are required.
 
 1. In a test repo with Actions enabled and write access, copy the caller into a new `.github/workflows/agentcontract-trial.yml` on the [default branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 2. Choose **Actions > AgentContract trial > Run workflow**. Keep `equivalent`. Open the contracts job and expand **Verify runtime and run the selected gate** for both verdicts.
-3. Choose `shifted` to see a regression block the job or `unavailable` for a failed read. Both runs should be red. [Compare the four recorded jobs](docs/fixture-gate.md).
+3. Choose `shifted` to see a regression block the job or `unavailable` for a failed read. Both runs should be red. [Compare the four recorded jobs](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/fixture-gate.md).
 
-Prefer an inline workflow? Use the [standalone template](docs/agentcontract.yml) instead. To test the preview package, use [SDK smoke](#copy-the-sdk-smoke-workflow). For your own sites, see [authorized staging releases](#check-your-own-staging-releases).
+Prefer an inline workflow? Use the [standalone template](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/agentcontract.yml) instead. To test the preview package, use [SDK smoke](#copy-the-sdk-smoke-workflow). For your own sites, see [authorized staging releases](#check-your-own-staging-releases).
 
 ### Expected gate results
 
@@ -101,7 +101,7 @@ Both nonzero exits fail the gate step. **1** means a completed comparison violat
 
 ## Check for a lost pickup location
 
-An unassigned order can omit its pickup desk. Once a buyer has one, an otherwise valid response that drops the field breaks the contract. Run `npm run pickup:verify` after setup for all seven cases. Run `npm run gate -- pickup missing` for a single failing gate (exit 1). The [pickup guide](docs/pickup.md) covers the editable contract, raw evidence and the difference between missing, empty and JSON `null`.
+An unassigned order can omit its pickup desk. Once a buyer has one, an otherwise valid response that drops the field breaks the contract. Run `npm run pickup:verify` after setup for all seven cases. Run `npm run gate -- pickup missing` for a single failing gate (exit 1). The [pickup guide](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/pickup.md) covers the editable contract, raw evidence and the difference between missing, empty and JSON `null`.
 
 Open the [live demo](https://agentcontract-judge-79059d8.pages.dev/) or run `npm run demo` and open [the local caller](http://127.0.0.1:43172/). Select **Pickup location** → **Field removed** → **Run pickup check**. Compare the request IDs under **Run evidence** and save the live JSON.
 
@@ -143,7 +143,7 @@ Unversioned contracts support the Open Agentic Web browser bridge with `get_dead
 2. Use canonical HTTPS network URLs or loopback HTTP, ending in the network name. Allow the CLI caller `http://127.0.0.1:43174` in your staging site's CORS, frame policy and bridge caller list. Only the hosted demo caller can invoke the fixture actions. The static build exposes the network descriptions, manifests and links for cross-origin discovery.
 3. Expose the action through `actions.agentTools` and the front agent's matching `website_` toolbox. Set its effect to `read` and its availability to `bridge`. See the [fixture handlers](fixtures/store-actions.js) and [publisher setup](lib/store.mjs). Replace both URLs and the contract file in the command above.
 
-For your own CI, use the [staging workflow](docs/staging.yml) and [setup guide](docs/staging.md). It runs the preview.8 CLI with your reviewed contract and two explicit network URLs. The fixture trial pins an earlier CLI that rejects v1 contracts. See [four hosted staging checks](docs/staging.md#hosted-check-on-synthetic-sites).
+For your own CI, use the [staging workflow](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/staging.yml) and [setup guide](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/staging.md). It runs the preview.8 CLI with your reviewed contract and two explicit network URLs. The fixture trial pins an earlier CLI that rejects v1 contracts. See [four hosted staging checks](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/staging.md#hosted-check-on-synthetic-sites).
 
 ## Verify or integrate
 
@@ -158,22 +158,22 @@ npm run byok:check
 
 The first command runs the upstream guesthouse check. The deadline experiment and verification suite return 0 when the expected violations and errors are detected. For a release decision, run the CLI or a gate.
 
-- `ci:verify` runs the pinned partner checker on both live URLs for each of six comparisons before the browser reads. It also checks a missing manifest, a timeout and a disallowed URL, then runs the seven [pickup cases](docs/pickup.md).
+- `ci:verify` runs the pinned partner checker on both live URLs for each of six comparisons before the browser reads. It also checks a missing manifest, a timeout and a disallowed URL, then runs the seven [pickup cases](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/pickup.md).
 - `sites:check` builds both sites on loopback and checks the time, price and pickup downloads against the rendered receipts and publisher files. It also verifies that disconnecting the publisher clears the prior result.
 - `check-interop.mjs` checks the two-agent path, consent, private fields and five failure cases.
 - `byok:check` generates an ephemeral test marker and substitutes a local provider only in memory. It verifies six comparisons, three downloads, credential isolation and 16 failure cases. No external inference or account is required.
 
-[This repository's workflow](.github/workflows/agentcontract.yml) runs on pushes to `main`, pull requests targeting `main` and manual dispatch. [Run #1](https://github.com/DorianChn/AgentContract/actions/runs/49098301523) passed on commit [1fb9430](https://github.com/DorianChn/AgentContract/commit/1fb9430d644fc17b1bd2821d1e00c48619d46a9b) with synthetic sites on the Ubuntu runner. The final gate defaults to `equivalent`. Selecting `shifted` or `unavailable` manually should fail that step.
+[This repository's workflow](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/.github/workflows/agentcontract.yml) runs on pushes to `main`, pull requests targeting `main` and manual dispatch. [Run #1](https://github.com/DorianChn/AgentContract/actions/runs/49098301523) passed on commit [1fb9430](https://github.com/DorianChn/AgentContract/commit/1fb9430d644fc17b1bd2821d1e00c48619d46a9b) with synthetic sites on the Ubuntu runner. The final gate defaults to `equivalent`. Selecting `shifted` or `unavailable` manually should fail that step.
 
 The [manual trial](#try-it-in-your-github-repo) skips the project test suite and runs only setup and the selected gate.
 
-To reproduce the **Standalone trial** job, open [Actions → AgentContract](https://github.com/DorianChn/AgentContract/actions/workflows/agentcontract.yml), select **Run workflow** and keep `equivalent` selected. The job starts in an empty workspace, loads [the trial template](docs/agentcontract.yml) and its [test helper](.github/trial-smoke.mjs), then runs the pinned checkout and setup once. It checks all four choices against their expected exits and JSON reports. Only the test helper treats the expected exits 1 and 2 as successful checks. The copied workflow still fails on either exit.
+To reproduce the **Standalone trial** job, open [Actions → AgentContract](https://github.com/DorianChn/AgentContract/actions/workflows/agentcontract.yml), select **Run workflow** and keep `equivalent` selected. The job starts in an empty workspace, loads [the trial template](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/docs/agentcontract.yml) and its [test helper](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/.github/trial-smoke.mjs), then runs the pinned checkout and setup once. It checks all four choices against their expected exits and JSON reports. Only the test helper treats the expected exits 1 and 2 as successful checks. The copied workflow still fails on either exit.
 
 ## Optional model access
 
 For optional provider access, choose **Use my OpenAI key (BYOK)** on the time and price tab. The only permitted external router is `https://api.openai.com/v1`. Select `gpt-4.1-mini` or `gpt-4.1` and review the cost notice. One scenario may send up to 16 model requests with synthetic instructions, tool definitions and results. Provider charges may apply. Cancel stops further work. A missing key, rejected request, timeout or unsupported tool call stops the comparison with **Execution error** and clears the previous report. Switch back to simulation explicitly.
 
-A completed text response without a tool call can appear as a plain-text model reply. It stops the run with no verdict and never enters the receipts or JSON. Use this option only on a trusted copy. The page handles the credential in memory for one run and clears the field at launch. It saves no profile. The [transport guard](web/provider.mjs) permits only the fixed chat completions endpoint and rejects redirects. Scripts on the caller origin and privileged browser extensions remain part of the trust boundary. Avoid password saving and sharing authenticated logs. The automated provider checks use a loopback provider double. **Real provider access, live inference and judge key compatibility remain unverified.**
+A completed text response without a tool call can appear as a plain-text model reply. It stops the run with no verdict and never enters the receipts or JSON. Use this option only on a trusted copy. The page handles the credential in memory for one run and clears the field at launch. It saves no profile. The [transport guard](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/web/provider.mjs) permits only the fixed chat completions endpoint and rejects redirects. Scripts on the caller origin and privileged browser extensions remain part of the trust boundary. Avoid password saving and sharing authenticated logs. The automated provider checks use a loopback provider double. **Real provider access, live inference and judge key compatibility remain unverified.**
 
 ## Scope
 
