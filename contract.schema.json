@@ -30,6 +30,23 @@
       "items": {
         "oneOf": [
           {
+            "type": "object", "additionalProperties": false,
+            "required": ["relation", "file", "version", "sha256"],
+            "properties": {
+              "relation": { "const": "artifact-sha256" },
+              "file": { "$ref": "#/definitions/artifactToken" },
+              "version": { "$ref": "#/definitions/artifactToken" },
+              "sha256": { "$ref": "#/definitions/artifactDigest" },
+              "next": {
+                "type": "object", "additionalProperties": false, "required": ["version", "sha256"],
+                "properties": {
+                  "version": { "$ref": "#/definitions/artifactToken" },
+                  "sha256": { "$ref": "#/definitions/artifactDigest" }
+                }
+              }
+            }
+          },
+          {
             "type": "object", "additionalProperties": false, "required": ["relation", "field", "expected"],
             "properties": {
               "relation": { "const": "fixed-value" },
@@ -106,6 +123,8 @@
     }
   },
   "definitions": {
+    "artifactToken": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "artifactDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "field": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$", "not": { "enum": ["constructor", "prototype"] } }
   }
 }

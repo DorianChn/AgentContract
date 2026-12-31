@@ -13,6 +13,7 @@ export async function consume(input: unknown, baseline: string, candidate: strin
   if (report.exit === 2) return report.error.diagnostic ?? report.error.message;
   const { checks } = compareResults(rule, report.reads.baseline.receipt.result, report.reads.candidate.receipt.result);
   return checks.map(check => {
+    if (check.relation === 'artifact-sha256') return check.actual.sha256;
     if (check.relation === 'fixed-value') return check.actual.state === 'missing' ? check.reason : check.actual.value;
     if (check.relation === 'bridge-permissions-policy') return check.actual.state;
     if (check.relation === 'signed-receipt') return check.reason ?? check.actual.valid;

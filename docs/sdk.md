@@ -281,3 +281,30 @@ A missing candidate has `actual.state = "missing"`. A present one includes `actu
 Run `npm run literal:check` after setup. It uses two local synthetic publishers and checks strings, booleans, integers, absence, an inconsistent baseline and simultaneous drift. The null and unsupported-type cases use offline SDK tests because these quote fixtures declare typed fields.
 
 Use `callerIPv6: true` with `callerPort` (CLI `--caller-ipv6 --caller-port 8083`) only for an explicitly permitted IPv6 loopback caller. The default remains IPv4. This does not change the publisher URL allowlist.
+
+## Pin a small release file
+
+Use one optional `artifact-sha256` check with a trusted read action returning the usual ID plus top-level strings `version` and `sha256`. Verify the original file independently before release and review its pin in source control. Never generate the pin from the candidate under test. Grant read access to the exact file on both authorized origins before enabling the check.
+
+```json
+{
+  "relation": "artifact-sha256",
+  "file": "sample.bin",
+  "version": "1.0",
+  "sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+  "next": {
+    "version": "1.1",
+    "sha256": "6d7cb2eb3abf5ac8ad8d17b5ced733ceb47bc71dcf46dd99602bdb89588d4a0d"
+  }
+}
+```
+
+These pins cover the synthetic bytes `00 0d 0a ff` and `00 0d 0a fe`. Remove `next` to recognize only 1.0. Versions are exact labels. An optional distinct reviewed version is also allowed, with its own digest. This does not enforce an upgrade or track previously released versions automatically.
+
+After an authorized read, Chrome requests `/artifacts/sample.bin` on that network's origin. Only a single filename is allowed. The response cannot select a URL. File and version tokens start with an ASCII letter or digit and contain at most 64 ASCII letters, digits, dots, underscores or hyphens. Use 64 lowercase hex digits for SHA-256. The GET omits credentials and referrer, rejects redirects and requires readable CORS and HTTP 200. The check hashes up to 1 MiB of decoded response bytes in memory with a three-second fetch timeout, subject to the overall read timeout. This limits processed data, not wire traffic. It never executes or saves the file.
+
+- PASS 0 requires the live baseline declaration and bytes to match the reviewed original and the candidate to match its reviewed version.
+- FAIL 1 reports DIGEST_MISMATCH for bytes differing from the declaration or PIN_MISMATCH when both changed together.
+- ERROR 2 covers unverified baselines, unknown versions, missing or malformed metadata, failed reads and limits. Metadata-only `compareResults` cannot verify this check.
+
+Inspect `reads.baseline.artifact` and `reads.candidate.artifact` alongside the action receipts. The download is a separate observation, not a signed receipt or an atomic snapshot. From a prepared source checkout run `node tests/artifact.integration.mjs` for the two-origin controls. The test exits zero when expected failures are observed.

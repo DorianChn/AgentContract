@@ -1,3 +1,7 @@
+type ArtifactPin = { version: string, sha256: string };
+type ArtifactCheck = ArtifactPin & { relation: 'artifact-sha256', file: string, next?: ArtifactPin };
+type ArtifactReading = { sha256: string, bytes: number };
+type ArtifactEvidence = ArtifactReading & { version: string, declared: string };
 type SignedCheck = { relation: 'signed-receipt', field: string, signatureField: string, publicKey: string } &
   ({ mode: 'history', sha256: string } | { mode: 'current', sha256?: never });
 type Verification = { sha256: string, valid: boolean };
@@ -7,6 +11,7 @@ type PolicyReading = { state: 'visible', value: string } | { state: 'missing' };
 export type FixedValue = string | boolean | number | null;
 type FixedCheck = { relation: 'fixed-value', field: string, expected: FixedValue };
 export type Check =
+  | ArtifactCheck
   | FixedCheck
   | PolicyCheck
   | SignedCheck
@@ -27,6 +32,7 @@ export type Contract = {
 export type Verdict = 'PASS' | 'FAIL';
 type Money = { amount: string | number, unit: 'cent' | 'dollar', currency?: string };
 export type CheckResult = { verdict: Verdict } & (
+  | (ArtifactCheck & { expected: ArtifactEvidence, actual: ArtifactEvidence, reason?: 'PIN_MISMATCH' | 'DIGEST_MISMATCH' })
   | (FixedCheck & (
       { actual: { state: 'missing' }, verdict: 'FAIL', reason: 'FIELD_MISSING' }
     | { actual: { state: 'present', value: FixedValue }, verdict: 'FAIL', reason: 'VALUE_CHANGED' }
@@ -52,6 +58,7 @@ export type CheckResult = { verdict: Verdict } & (
 );
 export interface Comparison { verdict: Verdict, checks: CheckResult[] }
 export interface Read {
+  artifact?: ArtifactReading | { error: string };
   bridgePolicy?: PolicyReading | { state: 'unknown' | 'unreadable', status?: number };
   effect: 'read';
   receipt: { action: string, requestId: string, status: 'succeeded', result: Record<string, unknown> };
