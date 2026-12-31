@@ -31,10 +31,12 @@
         "oneOf": [
           {
             "type": "object", "additionalProperties": false,
-            "required": ["relation", "file", "version", "sha256"],
+            "required": ["relation", "version", "sha256"],
+            "oneOf": [{ "required": ["file"] }, { "required": ["path"] }],
             "properties": {
               "relation": { "const": "artifact-sha256" },
               "file": { "$ref": "#/definitions/artifactToken" },
+              "path": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(/[A-Za-z0-9][A-Za-z0-9._-]{0,63}){0,7}$" },
               "version": { "$ref": "#/definitions/artifactToken" },
               "sha256": { "$ref": "#/definitions/artifactDigest" },
               "next": {

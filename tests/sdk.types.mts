@@ -62,3 +62,11 @@ export const harbor: Contract = {
 const badSingleton: Contract = { ...harbor, singleton: true, args: { sku: 'box-9' } };
 // @ts-expect-error Even an empty arguments object cannot be paired with idField.
 const badSingletonID: Contract = { ...harbor, singleton: true, args: {}, idField: 'id' };
+
+const release = { relation: 'artifact-sha256', version: '1', sha256: 'a'.repeat(64) } as const;
+const legacy: import('agentcontract').Check = { ...release, file: 'sample.bin' };
+const nested: import('agentcontract').Check = { ...release, path: 'archive/a.md' };
+// @ts-expect-error The two location modes are mutually exclusive.
+const ambiguous: import('agentcontract').Check = { ...release, path: 'a', file: 'a' };
+// @ts-expect-error An artifact must have a location.
+const missing: import('agentcontract').Check = release;

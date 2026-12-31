@@ -1,3 +1,4 @@
+import { locations } from "./artifact-paths.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateContract, compareResults } from 'agentcontract';
@@ -37,4 +38,12 @@ test('a reviewed version change still requires the approved bytes', () => {
   });
   assert.equal(result.checks[0].reason, 'PIN_MISMATCH');
   assert.equal(result.verdict, 'FAIL');
+});
+
+test('artifact locations use exactly one canonical path or legacy filename', () => {
+  for (const [valid, location] of locations) {
+    const contract = { ...rule, checks: [{ relation: check.relation, ...pin, ...location }] };
+    if (valid) validateContract(contract);
+    else assert.throws(() => validateContract(contract), /artifact location/);
+  }
 });

@@ -155,7 +155,7 @@ if (report.error) {
   if (report.error.cleanup) line('cleanup error — ' + report.error.cleanup);
 } else {
   for (const result of report.comparison.checks ?? [report.comparison]) {
-    if (result.relation) line(result.relation + ' ' + (result.field ?? result.amountField ?? result.file ?? 'Permissions-Policy') + ' ' + result.verdict);
+    if (result.relation) line(result.relation + ' ' + (result.field ?? result.amountField ?? result.file ?? result.path ?? 'Permissions-Policy') + ' ' + result.verdict);
     line('Expected ' + JSON.stringify(result.expected) + '  →  received ' + JSON.stringify(result.actual));
     if (result.relation === 'preserve-nonblank' || (!result.relation && result.field === 'pickupLocation')) line('Baseline ' + result.field + ' ' + JSON.stringify(result.baseline));
     else if (result.relation === 'artifact-sha256') line(result.reason ?? 'Verified artifact pin');

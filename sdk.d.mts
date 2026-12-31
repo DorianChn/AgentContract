@@ -1,5 +1,6 @@
 type ArtifactPin = { version: string, sha256: string };
-type ArtifactCheck = ArtifactPin & { relation: 'artifact-sha256', file: string, next?: ArtifactPin };
+type ArtifactCheck = ArtifactPin & { relation: 'artifact-sha256', next?: ArtifactPin } &
+  ({ file: string, path?: never } | { path: string, file?: never });
 type ArtifactReading = { sha256: string, bytes: number };
 type ArtifactEvidence = ArtifactReading & { version: string, declared: string };
 type SignedCheck = { relation: 'signed-receipt', field: string, signatureField: string, publicKey: string } &
