@@ -10,22 +10,26 @@ Choose **Run equivalent rewrite** for two passes, then **Run real regression** f
 
 ## Try the public SDK preview
 
-[Preview.8 source](https://github.com/DorianChn/AgentContract/tree/12c0e9451bb0336893f9b8a9eb9fe01b2bd952ed) lives on a separate branch. For a no-key browser test, start in an empty directory with Git, Node 24.22.1 and Chrome or Chromium.
+**[Try the installed SDK on synthetic files](https://github.com/DorianChn/AgentContract/blob/fcdd03c0f661a20aeb94d49d6d6428720eea2b5f/docs/sdk.md#try-the-installed-package)** · [Independent trial report](https://github.com/DorianChn/AgentContract/blob/fcdd03c0f661a20aeb94d49d6d6428720eea2b5f/examples/consumer/artifact-field-report.md)
+
+sajiky reports testing a public AIS Cross-check file with SDK `ac8a488` in a real browser against two isolated loopback publishers. All 23 outcomes matched expectations, with 46 read receipts. We have not reproduced this trial. It establishes no live-site integration, production deployment, external CI adoption or endorsement.
+
+[Preview.8 source](https://github.com/DorianChn/AgentContract/tree/fcdd03c0f661a20aeb94d49d6d6428720eea2b5f) lives on a separate branch. For a no-key browser test, start in an empty directory with Git, Node 24.22.1 and Chrome or Chromium. Setup downloads the pinned runtime unless it is already cached.
 
 ```sh
 git clone --no-checkout https://github.com/DorianChn/AgentContract.git sdk
-git -C sdk switch --detach 12c0e9451bb0336893f9b8a9eb9fe01b2bd952ed
+git -C sdk switch --detach fcdd03c0f661a20aeb94d49d6d6428720eea2b5f
 cd sdk
 node setup.mjs
 node examples/quote/run.mjs
 ```
 
-Expect PASS 0, FAIL 1 and ERROR 2. The example exits 0 when all three match. [Windows and Ubuntu CI](https://github.com/DorianChn/AgentContract/actions/runs/52126555410) passed the separate 31-case package test on both platforms.
+Expect PASS 0, FAIL 1 and ERROR 2. The example exits 0 when all three match. [Windows and Ubuntu CI](https://github.com/DorianChn/AgentContract/actions/runs/53102926583) verified the offline package for `fcdd03c` on both platforms. The separate 31-case compatibility test used the older SDK pin `262ca312`.
 
 Two local exercises use public sample code and synthetic data. They demonstrate compatibility in our own tests. Neither counts as external adoption.
 
-- [Handshake and Harbor Tours](https://github.com/DorianChn/AgentContract/blob/12c0e9451bb0336893f9b8a9eb9fe01b2bd952ed/integrations/README.md) — Removing the policy link kept the strict folder score at 100/100 but failed the browser check.
-- [Ankommen publisher walkthrough](https://github.com/DorianChn/AgentContract/blob/12c0e9451bb0336893f9b8a9eb9fe01b2bd952ed/integrations/ankommen/README.md) — The original configuration was refused. Our explicitly authorized copy passed, then failed when a title became blank.
+- [Handshake and Harbor Tours](https://github.com/DorianChn/AgentContract/blob/fcdd03c0f661a20aeb94d49d6d6428720eea2b5f/integrations/README.md) — Removing the policy link kept the strict folder score at 100/100 but failed the browser check.
+- [Ankommen publisher walkthrough](https://github.com/DorianChn/AgentContract/blob/fcdd03c0f661a20aeb94d49d6d6428720eea2b5f/integrations/ankommen/README.md) — The original configuration was refused. Our explicitly authorized copy passed, then failed when a title became blank.
 
 ## Five-minute local check
 
@@ -69,7 +73,7 @@ Open the [live demo](https://agentcontract-judge-79059d8.pages.dev/) or run `npm
 
 ## Read the live evidence
 
-Chrome tests on the public demo covered deadlines, prices and pickup locations. **Time & price** makes four live reads from [Orchid Box Office](https://agentcontract-orchid-79059d8.pages.dev/) on a second origin. **Pickup location** makes two. These tests used synthetic data and simulated tool selection. Local rules determine the verdict. Real model inference, independent developer trials and external CI adoption remain unverified.
+Chrome tests on the public demo covered deadlines, prices and pickup locations. **Time & price** makes four live reads from [Orchid Box Office](https://agentcontract-orchid-79059d8.pages.dev/) on a second origin. **Pickup location** makes two. These tests used synthetic data and simulated tool selection. Local rules determine the verdict. Real model inference and external CI adoption remain unverified.
 
 | Scenario | Deadline returned | Price returned | Decision |
 | --- | --- | --- | --- |
