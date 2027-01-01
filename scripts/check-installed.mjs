@@ -16,6 +16,7 @@ function check(file, from) {
 }
 for (const file of [pkg.bin.agentcontract, pkg.exports['.'].import, pkg.exports['.'].types,
   pkg.exports['./contract.schema.json'], 'LICENSE', 'THIRD_PARTY.md',
+  'examples/consumer/artifact.mjs', 'examples/quote/publisher.mjs',
   'examples/quote/quote.js', 'examples/quote/contract.json', 'examples/quote/signed.json',
   'examples/consumer/contract.json', 'examples/consumer/check.mjs', 'examples/consumer/smoke.mjs'])
   check(posix.normalize(file), 'package');

@@ -23,9 +23,16 @@ export async function publish(callers, bridgePolicy) {
     ['/bridge/action-bridge.html', '<!doctype html><script type="module" src="/runtime/action-bridge.js"></script>'],
     ['/quote.js', readFileSync(new URL('./quote.js', import.meta.url), 'utf8')]
   ]);
-  let reads = 0;
+  const label = '/archive/labels/sample.bin';
+  let reads = 0, downloads = 0;
   const close = await serve('http://127.0.0.1:0', files, {
-    callers, bridgePolicy, onFile(path) { if (path === '/quote.json') reads++; }
+    callers, bridgePolicy, onFile(path) {
+      if (path === '/quote.json') reads++;
+      if (path === label) downloads++;
+    }
   });
-  return { close, refresh: () => files.set('/origins.js', 'export const callers = ' + JSON.stringify(callers) + ';'), url: close.origin + '/quotes', count: () => reads, set: row => files.set('/quote.json', json(row)) };
+  return {
+    downloads: () => downloads,
+    setLabel: bytes => files.set(label, bytes),
+    close, refresh: () => files.set('/origins.js', 'export const callers = ' + JSON.stringify(callers) + ';'), url: close.origin + '/quotes', count: () => reads, set: row => files.set('/quote.json', json(row)) };
 }

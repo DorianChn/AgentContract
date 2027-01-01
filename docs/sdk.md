@@ -284,6 +284,28 @@ Use `callerIPv6: true` with `callerPort` (CLI `--caller-ipv6 --caller-port 8083`
 
 ## Pin a small release file
 
+### Try the installed package
+
+With Git, Node 24.4+ (24.x), Chrome and the reviewed archive in an empty consumer directory, use the offline steps below. Replace the placeholder with a trusted **local** runtime Git checkout containing its tags and history. Skip the two Git commands if the installed runtime is already seeded. Stop on any error. Do not run setup with an absent checkout when offline.
+
+```sh
+npm install --offline --ignore-scripts --no-audit --no-fund ./agentcontract-0.2.0-preview.8.tgz
+git clone --no-hardlinks --no-checkout -c core.autocrlf=false "<local-runtime-checkout>" node_modules/agentcontract/.local/reference
+git -C node_modules/agentcontract/.local/reference switch --detach 0fcb1164e6bc8e0e24378d93226002e929231d9a
+node node_modules/agentcontract/setup.mjs
+node node_modules/agentcontract/examples/consumer/artifact.mjs
+```
+
+Use `npm.cmd` in Windows PowerShell. The [example](../examples/consumer/artifact.mjs) starts two temporary loopback publishers and reads a synthetic shipping label at `archive/labels/sample.bin`. No key or live service is needed. The three expected results are listed below.
+
+- `original PASS 0` for the reviewed four bytes.
+- `replaced FAIL 1 PIN_MISMATCH` when both the bytes and declaration change under version 1.0.
+- `undeclared ERROR 2` when the digest is missing. The candidate file is skipped.
+
+Inspect the three JSON reports in the printed directory. Six distinct receipts cover metadata reads. The five file downloads are separate observations. The example exits 0 when all three expectations match. In release CI, propagate the individual report's exit code.
+
+### Configure your own authorized read
+
 Use one optional `artifact-sha256` check with a trusted read action returning the usual ID plus top-level strings `version` and `sha256`. Verify the original file independently before release and review its pin in source control. Never generate the pin from the candidate under test. Grant read access to the exact file on both authorized origins before enabling the check.
 
 ```json
