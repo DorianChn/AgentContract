@@ -95,14 +95,27 @@
           {
             "type": "object", "additionalProperties": false, "required": ["relation", "field"],
             "properties": {
-              "relation": { "enum": ["same-instant", "same-date", "preserve-nonblank"] },
+              "relation": { "const": "same-instant" },
+              "toleranceMs": { "type": "integer", "minimum": 0, "maximum": 3600000, "default": 0 },
+              "field": { "$ref": "#/definitions/field" }
+            }
+          },
+          {
+            "type": "object", "additionalProperties": false, "required": ["relation", "field"],
+            "properties": {
+              "relation": { "enum": ["same-date", "preserve-nonblank"] },
               "field": { "$ref": "#/definitions/field" }
             }
           },
           {
             "type": "object", "additionalProperties": false, "required": ["relation", "amountField", "unitField"],
+            "anyOf": [
+              { "required": ["currencyField"] },
+              { "properties": { "toleranceCents": { "const": 0 } } }
+            ],
             "properties": {
               "relation": { "const": "same-price" },
+              "toleranceCents": { "type": "integer", "minimum": 0, "maximum": 100, "default": 0 },
               "amountField": { "$ref": "#/definitions/field" },
               "currencyField": { "$ref": "#/definitions/field" },
               "unitField": { "$ref": "#/definitions/field" }

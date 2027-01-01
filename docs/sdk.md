@@ -334,3 +334,20 @@ Use 1–8 slash-separated tokens without a leading slash. Empty segments, dot se
 - ERROR 2 covers unverified baselines, unknown versions, missing or malformed metadata, failed reads and limits. Metadata-only `compareResults` cannot verify this check.
 
 Inspect `reads.baseline.artifact` and `reads.candidate.artifact` alongside the action receipts. The download is a separate observation, not a signed receipt or an atomic snapshot. From a prepared source checkout run `node tests/artifact.integration.mjs` for the two-origin controls. The test exits zero when expected failures are observed.
+
+## Allow a bounded difference
+
+Version 1 checks default to exact equality. Opt in per check only for differences the caller can accept. For example, these checks allow up to two seconds and two cents in either direction, including the boundary.
+
+```json
+[
+  { "relation": "same-instant", "field": "expiresAt", "toleranceMs": 2000 },
+  { "relation": "same-price", "amountField": "fee", "unitField": "currencyUnit", "currencyField": "currency", "toleranceCents": 2 }
+]
+```
+
+- `toleranceMs` is an integer from 0 to 3,600,000. Timestamps still require whole seconds and explicit offsets. A 999 ms limit cannot admit a one-second difference. Equivalent offsets produce zero difference.
+- `toleranceCents` is an integer from 0 to 100. A positive limit requires `currencyField`. Matching codes are mandatory for tolerance. A currency change fails without a price delta. Missing or unsupported currency evidence, invalid units and fractional cents produce errors. Omitting the currency mapping retains the strict nominal comparison for older contracts.
+- Limits are absolute, never percentages. Reports preserve signed deltas even on PASS. Every check must pass. Malformed evidence returns ERROR 2. Invalid contracts are rejected before reading either site.
+
+Compare against a reviewed baseline. Replacing it after every small change can hide cumulative drift. From a prepared source checkout, run `node tests/tolerance.integration.mjs` to exercise the boundaries on two loopback publishers. The self-test exits zero when the expected PASS, FAIL and ERROR results match.

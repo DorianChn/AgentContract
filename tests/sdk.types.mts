@@ -70,3 +70,14 @@ const nested: import('agentcontract').Check = { ...release, path: 'archive/a.md'
 const ambiguous: import('agentcontract').Check = { ...release, path: 'a', file: 'a' };
 // @ts-expect-error An artifact must have a location.
 const missing: import('agentcontract').Check = release;
+
+const price = { relation: 'same-price', amountField: 'fee', unitField: 'unit' } as const;
+const flexible: Contract = { ...harbor, checks: [
+  { relation: 'same-instant', field: 'deadline', toleranceMs: 2000 },
+  { ...price, toleranceCents: 0 },
+  { ...price, currencyField: 'currency', toleranceCents: 2 }
+] };
+// @ts-expect-error Positive price tolerance requires explicit currency evidence.
+const noCurrency: import('agentcontract').Check = { ...price, toleranceCents: 1 };
+// @ts-expect-error Date-only checks cannot have an instant tolerance.
+const dayLimit: import('agentcontract').Check = { relation: 'same-date', field: 'day', toleranceMs: 1 };

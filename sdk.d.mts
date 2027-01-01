@@ -17,8 +17,10 @@ export type Check =
   | PolicyCheck
   | SignedCheck
   | { relation: 'weekday-date' | 'same-deadline', field: string, textField: string }
-  | { relation: 'same-instant' | 'same-date' | 'preserve-nonblank', field: string }
-  | { relation: 'same-price', amountField: string, unitField: string, currencyField?: string };
+  | { relation: 'same-instant', field: string, toleranceMs?: number }
+  | { relation: 'same-date' | 'preserve-nonblank', field: string }
+  | ({ relation: 'same-price', amountField: string, unitField: string } &
+      ({ currencyField: string, toleranceCents?: number } | { currencyField?: string, toleranceCents?: 0 }));
 
 export type Contract = {
   version: 1;
@@ -44,13 +46,13 @@ export type CheckResult = { verdict: Verdict } & (
       expected: { date: string, text: string, statedDate: string },
       actual: { date: string, text: string, statedDate: string | null },
       reason?: 'DEADLINE_REMOVED' | 'DEADLINE_CONFLICT' | 'DEADLINE_CHANGED' }
-  | { relation: 'same-instant', field: string, expected: string, actual: string,
+  | { relation: 'same-instant', field: string, toleranceMs?: number, expected: string, actual: string,
       expectedUTC: string, actualUTC: string, deltaHours: number, deltaMs: number }
   | { relation: 'weekday-date', field: string, textField: string,
       expected: { date: string, weekday: string }, actual: { date: string, weekday: string, text: string },
       reason?: 'DATE_MISMATCH' | 'WEEKDAY_MISMATCH' }
   | { relation: 'same-date', field: string, expected: string, actual: string, deltaDays: number }
-  | ({ relation: 'same-price', amountField: string, unitField: string, currencyField?: string,
+  | ({ relation: 'same-price', amountField: string, unitField: string, currencyField?: string, toleranceCents?: number,
        expected: Money, actual: Money, expectedCents: string, actualCents: string } &
      ({ deltaCents: string, reason?: never } |
       { verdict: 'FAIL', reason: 'CURRENCY_CHANGED', deltaCents?: never }))
