@@ -284,6 +284,8 @@ Use `callerIPv6: true` with `callerPort` (CLI `--caller-ipv6 --caller-port 8083`
 
 ## Pin a small release file
 
+[Read an external developer report on nested artifact paths](../examples/consumer/artifact-field-report.md) for a separate loopback trial of commit `ac8a488`.
+
 ### Try the installed package
 
 With Git, Node 24.4+ (24.x), Chrome and the reviewed archive in an empty consumer directory, use the offline steps below. Replace the placeholder with a trusted **local** runtime Git checkout containing its tags and history. Skip the two Git commands if the installed runtime is already seeded. Stop on any error. Do not run setup with an absent checkout when offline.
