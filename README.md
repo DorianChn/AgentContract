@@ -4,6 +4,10 @@
 
 AgentContract runs the same read against two Open Agentic Web releases in Chrome. It checks deadlines, prices and whether a published pickup location disappears. It saves the receipts and gives CI an exit code.
 
+**[Try the installed SDK on synthetic files](https://github.com/DorianChn/AgentContract/blob/fcdd03c0f661a20aeb94d49d6d6428720eea2b5f/docs/sdk.md#try-the-installed-package)** · [Independent trial report](https://github.com/DorianChn/AgentContract/blob/fcdd03c0f661a20aeb94d49d6d6428720eea2b5f/examples/consumer/artifact-field-report.md)
+
+sajiky reports testing a public AIS Cross-check file with SDK `ac8a488` in a real browser against two isolated loopback publishers. All 23 outcomes matched expectations, with 46 read receipts. We have not reproduced this trial. It establishes no live-site integration, production deployment, external CI adoption or endorsement.
+
 **Public preview.8 source.** See the [source-only integration guide](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/integrations/README.md) for Handshake and Ankommen.
 
 [Try the 17-line CI gate](#try-it-in-your-github-repo) · [Try two official upstream examples](docs/harbor.md) · [Five-minute trial](benchmark/TRIAL.md) · [Prior release notes](docs/preview-5.md) · [Choosing a check](docs/choosing.md)
@@ -44,9 +48,11 @@ Run `npm.cmd run harbor:check` for the remaining four cases on the original Harb
 
 ## Copy the SDK smoke workflow
 
-Copy [sdk-preview.yml](https://github.com/DorianChn/AgentContract/blob/f2bd05728d157e3565d30bde5da774cdf8841aef/.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
+[Windows and Ubuntu CI](https://github.com/DorianChn/AgentContract/actions/runs/53102926583) verified the offline package for `fcdd03c` on both platforms. The separate 31-case compatibility test used the older SDK pin `262ca312`.
 
-Each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts**, **16** and **12** across 27 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels), [written deadlines](docs/sdk.md#written-deadlines), [signed receipts](docs/sdk.md#signed-receipt-compatibility), [bridge policy](docs/sdk.md#bridge-permissions-policy) and [fixed values](docs/sdk.md#fixed-values). The final upstream step runs four more cases and verifies seven receipts. It requires IPv6 loopback port 8083. This tests local sample sites. It does not exercise your app. CLI reports remain at 0.1.0.
+Copy [sdk-preview.yml](https://github.com/DorianChn/AgentContract/blob/fcdd03c0f661a20aeb94d49d6d6428720eea2b5f/.github/workflows/sdk-preview.yml) to `.github/workflows/sdk-preview.yml` on the default branch of a public test repo with Actions enabled. Choose **Actions → AgentContract SDK smoke → Run workflow**. Use standard hosted runners. No custom secrets or deployment.
+
+In a manual consumer run, each job checks out only the pinned SDK, packs it and installs it offline in an empty consumer. Checkout and runtime setup need network access. Look for **26 unique browser receipts**, **16** and **12** across 27 cases on each OS, including [weekday labels](docs/sdk.md#weekday-labels), [written deadlines](docs/sdk.md#written-deadlines), [signed receipts](docs/sdk.md#signed-receipt-compatibility), [bridge policy](docs/sdk.md#bridge-permissions-policy) and [fixed values](docs/sdk.md#fixed-values). The final upstream step runs four more cases and verifies seven receipts. It requires IPv6 loopback port 8083. This tests local sample sites. It does not exercise your app. CLI reports remain at 0.1.0.
 
 ## Hosted demo and earlier release
 
@@ -107,7 +113,7 @@ Open the [live demo](https://agentcontract-judge-79059d8.pages.dev/) or run `npm
 
 ## Read the live evidence
 
-Chrome tests on the public demo covered deadlines, prices and pickup locations. **Time & price** makes four live reads from [Orchid Box Office](https://agentcontract-orchid-79059d8.pages.dev/) on a second origin. **Pickup location** makes two. These tests used synthetic data and simulated tool selection. Local rules determine the verdict. Real model inference, independent developer trials and external CI adoption remain unverified.
+Chrome tests on the public demo covered deadlines, prices and pickup locations. **Time & price** makes four live reads from [Orchid Box Office](https://agentcontract-orchid-79059d8.pages.dev/) on a second origin. **Pickup location** makes two. These tests used synthetic data and simulated tool selection. Local rules determine the verdict. Real model inference and external CI adoption remain unverified.
 
 | Scenario | Deadline returned | Price returned | Decision |
 | --- | --- | --- | --- |
